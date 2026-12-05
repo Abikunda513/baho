@@ -38,9 +38,7 @@ places, so people can find comfort and help comfort others.
   - 30 organisations in Rwanda, across Africa and worldwide
 - **Calm**: guided breathing, 5-4-3-2-1 grounding, a 15-minute "ride the craving wave" timer and a tool that answers the inner critic with kinder words.
 - **Saved**: favourites and journal entries, kept privately on the phone (`localStorage`). Nothing is sent anywhere.
-- **Morning reminders** (🔔 button):
-  - **Calendar reminders (every phone):** downloads a calendar file with one reminder per day, each with that day's word, at the time you choose.
-  - **App notifications (Android Chrome, installed app):** the app shows the word of the day as a notification each morning. Your phone picks the exact time.
+- **Daily notifications** (🔔 button): the word of the day arrives as a notification each morning. This works when Baho is installed from Chrome on Android, and the phone picks the exact time.
 - **Help now**: Rwandan helplines (112, 114, 116, 3512), organisations in Rwanda, Africa and worldwide (including online support groups for addiction), and how to help a friend.
 - Works offline after the first visit, can be installed on a phone's home screen, and supports light and dark mode.
 

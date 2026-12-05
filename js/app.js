@@ -208,7 +208,7 @@
           ${favBtn("word", w.word)}
           <button class="btn" data-share="${esc(`Word of the day: ${w.word}\n${w.meaning}\n\n“${w.affirmation}”`)}">↗ Share</button>
           <button class="btn" data-speak-word="${esc(w.word)}">🔊 Listen</button>
-          <a class="btn" href="#/remind">🔔 Remind me every morning</a>
+          <a class="btn" href="#/remind">🔔 Get daily notifications</a>
           ${!isToday ? `<a class="btn" href="#/today">Back to today</a>` : ""}
         </div>
       </section>
@@ -448,92 +448,23 @@
       ${credit()}`;
   }
 
-  /* ---------- morning reminders ---------- */
+  /* ---------- daily notifications ---------- */
   function viewRemind() {
-    const t = store.get("ah_remind_time", "07:00");
     return `
-      <h1>🔔 Word of the day, every morning</h1>
-      <p class="muted">Choose one way, or both. Nothing is sent to any server — everything stays on your phone.</p>
+      <h1>🔔 Daily notifications</h1>
+      <p class="muted">Get the word of the day as a notification on your phone every morning.</p>
 
       <section class="card">
-        <div class="eyebrow">Option 1 · Works on every phone</div>
-        <h2>Morning reminders in your calendar</h2>
-        <p class="small">Download one reminder for each day, already written with <strong>that day's word</strong>. Your phone's calendar will notify you at the time you choose. This is the most reliable option, on iPhone and Android.</p>
-        <div class="row" style="margin:12px 0">
-          <label for="remindTime"><strong>Time</strong></label>
-          <input id="remindTime" type="time" value="${esc(t)}" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">
-          <label for="remindDays"><strong>For</strong></label>
-          <select id="remindDays" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">
-            <option value="30">1 month</option><option value="90">3 months</option><option value="365" selected>1 year</option>
-          </select>
-        </div>
-        <button class="btn primary" id="icsBtn">⬇ Download morning reminders</button>
-        <details style="margin-top:14px"><summary>How to add them</summary>
-          <ol class="steps small" style="margin-top:8px">
-            <li><strong>iPhone:</strong> open the downloaded file and tap <em>Add All</em>.</li>
-            <li><strong>Android:</strong> open the file with Google Calendar or Samsung Calendar and tap <em>Import</em>/<em>Save</em>.</li>
-            <li><strong>Google Calendar on a computer:</strong> Settings → Import &amp; export → choose the file.</li>
-            <li>If you don't get an alert, set the calendar's event notification to <em>At time of event</em>.</li>
-            <li>To stop, delete the "Baho" events from your calendar.</li>
-          </ol>
-        </details>
-      </section>
-
-      <section class="card">
-        <div class="eyebrow">Option 2 · Android (Chrome)</div>
-        <h2>Notifications from the Baho app</h2>
-        <p class="small">First install Baho: in Chrome, tap ⋮ → <em>Add to Home screen</em> (or <em>Install app</em>). Then turn on notifications here. Your phone decides the exact time — usually in the morning when it is awake and online.</p>
-        <div class="row"><button class="btn primary" id="notifyBtn">Turn on notifications</button><button class="btn" id="notifyTest">Send a test</button></div>
+        <h2>Turn on notifications</h2>
+        <ol class="steps small">
+          <li>Install Baho: in Chrome, tap ⋮ → <em>Add to Home screen</em> (or <em>Install app</em>).</li>
+          <li>Open Baho from your home screen.</li>
+          <li>Tap <strong>Turn on notifications</strong> and choose <em>Allow</em>.</li>
+        </ol>
+        <div class="row" style="margin-top:12px"><button class="btn primary" id="notifyBtn">Turn on notifications</button><button class="btn" id="notifyTest">Send a test</button></div>
         <p id="notifyStatus" class="small muted" style="margin:10px 0 0" aria-live="polite"></p>
       </section>
       ${credit()}`;
-  }
-
-  // Build an iCalendar file with one morning event per day, each with that day's word.
-  function buildIcs(time, days) {
-    const [hh, mm] = time.split(":").map(Number);
-    const base = location.href.split("#")[0];
-    const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
-    const escTxt = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
-    const enc = new TextEncoder();
-    const fold = (line) => {
-      // RFC 5545: lines longer than 75 bytes continue on the next line, starting with a space.
-      const out = []; let cur = ""; let bytes = 0;
-      for (const ch of line) {
-        const b = enc.encode(ch).length;
-        if (bytes + b > (out.length ? 74 : 75)) { out.push(cur); cur = ""; bytes = 0; }
-        cur += ch; bytes += b;
-      }
-      out.push(cur);
-      return out.join("\r\n ");
-    };
-    const lines = [
-      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Baho//Word of the day//EN", "CALSCALE:GREGORIAN",
-      "METHOD:PUBLISH", "X-WR-CALNAME:Baho — Word of the day"
-    ];
-    const start = new Date();
-    for (let i = 0; i < days; i++) {
-      const d = addDays(start, i);
-      const w = wordForDate(d);
-      const ymd = isoDate(d).replace(/-/g, "");
-      const url = `${base}#/today?d=${isoDate(d)}`;
-      const desc = `${w.meaning}\n\n“${w.affirmation}”\n\nToday's small step: ${w.practice}\n\nOpen Baho: ${url}`;
-      lines.push(
-        "BEGIN:VEVENT",
-        `UID:baho-${ymd}@baho-app`,
-        `DTSTAMP:${stamp}`,
-        `DTSTART:${ymd}T${pad(hh)}${pad(mm)}00`,
-        "DURATION:PT10M",
-        `SUMMARY:${escTxt(`🌅 Baho · ${w.word}`)}`,
-        `DESCRIPTION:${escTxt(desc)}`,
-        `URL:${url}`,
-        "TRANSP:TRANSPARENT",
-        "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${escTxt(`Word of the day: ${w.word} — ${w.affirmation}`)}`, "TRIGGER:PT0M", "END:VALARM",
-        "END:VEVENT"
-      );
-    }
-    lines.push("END:VCALENDAR");
-    return lines.map(fold).join("\r\n") + "\r\n";
   }
 
   async function swReg() {
@@ -544,53 +475,38 @@
   async function updateNotifyStatus() {
     const el = document.getElementById("notifyStatus");
     if (!el) return;
-    if (!("Notification" in window)) { el.textContent = "This browser cannot show notifications. Please use the calendar reminders above."; return; }
-    if (Notification.permission === "denied") { el.textContent = "Notifications are blocked for Baho. Allow them in your browser's site settings, or use the calendar reminders."; return; }
+    if (!("Notification" in window)) { el.textContent = "This browser cannot show notifications. Try Chrome on Android."; return; }
+    if (Notification.permission === "denied") { el.textContent = "Notifications are blocked for Baho. Allow them in your browser's site settings, then try again."; return; }
     const reg = await swReg();
     if (reg && "periodicSync" in reg) {
       const tags = await reg.periodicSync.getTags().catch(() => []);
       if (tags.includes("baho-daily")) {
-        el.textContent = "✅ Morning notifications are on for this phone.";
+        el.textContent = "✅ Daily notifications are on for this phone.";
         document.getElementById("notifyBtn").textContent = "Turn off notifications";
         return;
       }
     }
-    el.textContent = Notification.permission === "granted" ? "Notifications are allowed, but morning notifications are not on yet." : "";
+    el.textContent = Notification.permission === "granted" ? "Notifications are allowed, but daily notifications are not on yet." : "";
   }
 
   function wireRemind() {
-    const timeEl = document.getElementById("remindTime");
-    document.getElementById("icsBtn").addEventListener("click", () => {
-      const time = timeEl.value || "07:00";
-      store.set("ah_remind_time", time);
-      const days = Number(document.getElementById("remindDays").value) || 365;
-      const blob = new Blob([buildIcs(time, days)], { type: "text/calendar;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "baho-word-of-the-day.ics";
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-      toast("Downloaded — open the file to add it to your calendar");
-    });
-
     const btn = document.getElementById("notifyBtn");
     const status = document.getElementById("notifyStatus");
     btn.addEventListener("click", async () => {
       if (!("Notification" in window)) { updateNotifyStatus(); return; }
       const reg = await swReg();
-      if (!reg) { status.textContent = "Open Baho from its web address (not a saved file) to use notifications."; return; }
+      if (!reg) { status.textContent = "Open Baho from its web address to use notifications."; return; }
       const supported = "periodicSync" in reg;
       if (supported && (await reg.periodicSync.getTags().catch(() => [])).includes("baho-daily")) {
         await reg.periodicSync.unregister("baho-daily").catch(() => {});
-        store.set("ah_notify", false);
         btn.textContent = "Turn on notifications";
-        status.textContent = "Morning notifications are off.";
+        status.textContent = "Daily notifications are off.";
         return;
       }
       const perm = await Notification.requestPermission();
       if (perm !== "granted") { updateNotifyStatus(); return; }
       if (!supported) {
-        status.textContent = "This phone or browser can't schedule notifications for web apps (iPhones can't yet). Please use the calendar reminders above — they work everywhere.";
+        status.textContent = "This phone or browser can't receive daily notifications from web apps yet (iPhones can't). Try Chrome on Android.";
         return;
       }
       try {
@@ -600,11 +516,10 @@
           return;
         }
         await reg.periodicSync.register("baho-daily", { minInterval: 12 * 60 * 60 * 1000 });
-        store.set("ah_notify", true);
         updateNotifyStatus();
-        toast("Morning notifications are on 🔔");
+        toast("Daily notifications are on 🔔");
       } catch (e) {
-        status.textContent = "Your phone did not allow scheduled notifications. Please use the calendar reminders above.";
+        status.textContent = "Your phone did not allow daily notifications. Check that Baho is installed and notifications are allowed.";
       }
     });
 
