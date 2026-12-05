@@ -449,13 +449,56 @@
   }
 
   /* ---------- daily notifications ---------- */
+  // ntfy topics are named by the hour in Kigali time (UTC+2). Convert the person's local hour to Kigali's.
+  const KIGALI_OFFSET_MIN = 120;
+  const ntfyTopic = (localHour) => {
+    const localOffsetMin = -new Date().getTimezoneOffset();
+    const kigaliHour = mod(Math.round(localHour + (KIGALI_OFFSET_MIN - localOffsetMin) / 60), 24);
+    return `baho-word-${pad(kigaliHour)}`;
+  };
+  const hourLabel = (h) => new Date(2000, 0, 1, h, 0).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
   function viewRemind() {
+    const hour = Number(store.get("ah_ntfy_hour", 7));
+    const topic = ntfyTopic(hour);
     return `
       <h1>🔔 Daily notifications</h1>
-      <p class="muted">Get the word of the day as a notification on your phone every morning.</p>
+      <p class="muted">Get the word of the day as a notification on your phone, at the time you choose.</p>
 
       <section class="card">
-        <h2>Turn on notifications</h2>
+        <div class="eyebrow">iPhone & Android · recommended</div>
+        <h2>Get notifications with the free ntfy app</h2>
+        <p class="small">ntfy is a free notification app. No account, no email and no sign-up needed.</p>
+        <ol class="steps">
+          <li><strong>Install ntfy</strong> (free):
+            <div class="row" style="margin-top:6px">
+              <a class="btn ${isIOS() ? "primary" : ""}" href="https://apps.apple.com/us/app/ntfy/id1625396347" target="_blank" rel="noopener">📱 App Store (iPhone)</a>
+              <a class="btn ${isIOS() ? "" : "primary"}" href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">▶ Google Play (Android)</a>
+            </div>
+          </li>
+          <li style="margin-top:10px"><strong>Choose your time:</strong>
+            <div class="row" style="margin-top:6px">
+              <select id="ntfyHour" aria-label="Notification time" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">
+                ${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === hour ? "selected" : ""}>${esc(hourLabel(h))}</option>`).join("")}
+              </select>
+            </div>
+          </li>
+          <li style="margin-top:10px"><strong>Copy this name:</strong>
+            <div class="row" style="margin-top:6px">
+              <code id="ntfyTopic" style="font-size:1.1rem;font-weight:800;background:var(--brand-soft);color:var(--brand);padding:8px 12px;border-radius:10px">${esc(topic)}</code>
+              <button class="btn" id="ntfyCopy">📋 Copy</button>
+            </div>
+          </li>
+          <li style="margin-top:10px">Open <strong>ntfy</strong>, tap <strong>+</strong>, paste the name, and tap <strong>Subscribe</strong>. On iPhone, tap <em>Allow</em> when it asks about notifications.</li>
+        </ol>
+        <p class="small muted" style="margin:10px 0 0">The word arrives every day around your chosen time (it can be a few minutes late). To change the time, unsubscribe in ntfy and subscribe to the new name. To stop, unsubscribe.</p>
+      </section>
+
+      <details class="card">
+        <summary>Android only: notifications straight from Baho (without ntfy)</summary>
+        <div style="margin-top:12px">
+        <ol class="steps small">
         <ol class="steps small">
           <li>Install Baho: in Chrome, tap ⋮ → <em>Add to Home screen</em> (or <em>Install app</em>).</li>
           <li>Open Baho from your home screen.</li>
@@ -468,7 +511,8 @@
         <p class="small muted" style="margin:6px 0 0">The notification comes at this time or soon after, never before. Your phone decides the exact minute.</p>
         <div class="row" style="margin-top:12px"><button class="btn primary" id="notifyBtn">Turn on notifications</button><button class="btn" id="notifyTest">Send a test</button></div>
         <p id="notifyStatus" class="small muted" style="margin:10px 0 0" aria-live="polite"></p>
-      </section>
+        </div>
+      </details>
       ${credit()}`;
   }
 
@@ -501,6 +545,21 @@
   }
 
   function wireRemind() {
+    const hourEl = document.getElementById("ntfyHour");
+    const topicEl = document.getElementById("ntfyTopic");
+    hourEl.addEventListener("change", () => {
+      store.set("ah_ntfy_hour", Number(hourEl.value));
+      topicEl.textContent = ntfyTopic(Number(hourEl.value));
+    });
+    document.getElementById("ntfyCopy").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(topicEl.textContent); toast("Copied — now paste it in ntfy"); }
+      catch (e) {
+        const r = document.createRange(); r.selectNodeContents(topicEl);
+        const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+        toast("Select and copy the name above");
+      }
+    });
+
     const btn = document.getElementById("notifyBtn");
     const status = document.getElementById("notifyStatus");
     const timeEl = document.getElementById("notifyTime");

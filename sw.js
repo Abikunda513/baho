@@ -1,7 +1,7 @@
 // Baho service worker: offline support + morning word-of-the-day notifications.
 importScripts("./js/content.js"); // gives WORDS and wordForDate()
 
-const CACHE = "baho-v6";
+const CACHE = "baho-v7";
 const META = "baho-meta"; // remembers the last day we notified
 const ASSETS = [
   "./",

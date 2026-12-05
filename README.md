@@ -38,7 +38,7 @@ places, so people can find comfort and help comfort others.
   - 30 organisations in Rwanda, across Africa and worldwide
 - **Calm**: guided breathing, 5-4-3-2-1 grounding, a 15-minute "ride the craving wave" timer and a tool that answers the inner critic with kinder words.
 - **Saved**: favourites and journal entries, kept privately on the phone (`localStorage`). Nothing is sent anywhere.
-- **Daily notifications** (🔔 button): each person chooses a time, such as 6:00 or 7:30, and the word of the day arrives as a notification at that time or soon after. This works when Baho is installed from Chrome on Android.
+- **Daily notifications** (🔔 button) on iPhone and Android, using the free [ntfy](https://ntfy.sh) app (no account needed). A GitHub Actions job ([`.github/workflows/daily-word.yml`](.github/workflows/daily-word.yml)) runs every hour and sends the word of the day to the topic for that hour, from `baho-word-00` to `baho-word-23` (Kigali time). People choose their time by subscribing to that hour's topic. Android users can also get notifications straight from the installed app.
 - **Help now**: Rwandan helplines (112, 114, 116, 3512), organisations in Rwanda, Africa and worldwide (including online support groups for addiction), and how to help a friend.
 - Works offline after the first visit, can be installed on a phone's home screen, and supports light and dark mode.
 

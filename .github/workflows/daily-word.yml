@@ -1,0 +1,40 @@
+name: Send word of the day
+
+# Every hour, send today's word to the ntfy topic for that hour (Kigali time).
+# People choose their time by subscribing to that hour's topic in the free ntfy app.
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Send to the test topic (baho-word-test) only"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: write # used only to keep this schedule switched on
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Send notification
+        run: node scripts/send-word.mjs ${{ (github.event_name == 'workflow_dispatch' && inputs.test) && '--test' || '' }}
+
+      # GitHub pauses scheduled jobs in repos with no activity for 60 days.
+      # Re-enabling the workflow once a week keeps the daily notifications running.
+      - name: Keep schedule active
+        if: github.event_name == 'schedule' && github.event.schedule == '0 * * * *'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date -u +%u%H)" = "100" ]; then
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/daily-word.yml/enable" && echo "Schedule kept active"
+          fi
