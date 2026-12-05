@@ -1,10 +1,11 @@
 // Offline support: cache the app shell so it works without internet.
-const CACHE = "baho-v2";
+const CACHE = "baho-v3";
 const ASSETS = [
   "./",
   "./index.html",
   "./css/styles.css",
   "./js/content.js",
+  "./js/resources.js",
   "./js/app.js",
   "./icons/icon.svg",
   "./manifest.webmanifest"

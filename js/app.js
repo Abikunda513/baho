@@ -50,8 +50,13 @@
     const quote = qPool[mod(n, qPool.length)];
     const poemPool = POEMS.filter((p) => p.topics.includes(word.topic));
     const poem = (poemPool.length ? poemPool : POEMS)[mod(n, (poemPool.length || POEMS.length))];
-    const book = BOOKS.filter((b) => b.topics.includes(word.topic))[0] || BOOKS[mod(n, BOOKS.length)];
-    return { word, quote, poem, book };
+    const bookPool = BOOKS.filter((b) => b.topics.includes(word.topic));
+    const book = bookPool.length ? bookPool[mod(n, bookPool.length)] : BOOKS[mod(n, BOOKS.length)];
+    const storyPool = STORIES.filter((s) => s.topics.includes(word.topic));
+    const story = (storyPool.length ? storyPool : STORIES)[mod(n, storyPool.length || STORIES.length)];
+    const vidPool = VIDEOS.filter((v) => v.kind !== "channel" && v.topics.includes(word.topic));
+    const video = (vidPool.length ? vidPool : VIDEOS)[mod(n, vidPool.length || VIDEOS.length)];
+    return { word, quote, poem, book, story, video };
   }
 
   /* ---------- favourites ---------- */
@@ -118,11 +123,48 @@
       ${favBtn("book", b.title)}
     </div>`;
 
-  const talkCard = (t) => `
+  const VIDEO_KIND = { talk: ["🎤", "Talk"], speech: ["🎓", "Famous speech"], channel: ["📺", "YouTube channel"] };
+  const videoCard = (v) => `
     <div class="card item">
-      <h3>🎤 ${esc(t.title)}</h3>
-      <div class="by">${esc(t.speaker)} · video talk</div>
-      <a class="btn primary" href="${esc(t.url)}" target="_blank" rel="noopener">Watch talk ↗</a>
+      <h3>${VIDEO_KIND[v.kind][0]} ${esc(v.title)}</h3>
+      <div class="by">${esc(v.speaker)} · <span class="badge sun">${VIDEO_KIND[v.kind][1]}</span></div>
+      ${v.why ? `<p class="small" style="margin:0 0 10px">${esc(v.why)}</p>` : ""}
+      <a class="btn primary" href="${esc(v.url)}" target="_blank" rel="noopener">${v.kind === "channel" ? "Open channel" : "Watch on YouTube"} ↗</a>
+    </div>`;
+
+  const storyCard = (s) => `
+    <article class="card item">
+      <h3>${s.real ? "🌍" : "✍️"} ${esc(s.title)}</h3>
+      <div class="by">${s.real ? `The real story of ${esc(s.person)}` : "A short story (fiction)"}</div>
+      <details><summary>Read story</summary><p class="speech" style="margin-top:10px">${esc(s.text)}</p></details>
+      <p class="affirm" style="margin-top:12px; font-size:1.05rem">${esc(s.lesson)}</p>
+      ${s.more ? `<p class="small muted" style="margin:8px 0 0">${esc(s.more)}</p>` : ""}
+      <div class="row" style="margin-top:12px">${favBtn("story", s.title)}
+        <button class="btn" data-speak-story="${esc(s.title)}">🔊 Listen</button></div>
+    </article>`;
+
+  const filmCard = (f) => `
+    <div class="card item">
+      <h3>🎬 ${esc(f.title)} <span class="muted small">(${f.year})</span></h3>
+      <p class="small" style="margin:0">${esc(f.why)}</p>
+    </div>`;
+
+  const podcastCard = (p) => `
+    <div class="card item">
+      <h3>🎧 ${esc(p.title)}</h3>
+      <div class="by">${esc(p.host)} · free on most podcast apps</div>
+      <p class="small" style="margin:0">${esc(p.why)}</p>
+    </div>`;
+
+  const orgCard = (o) => `
+    <div class="card item">
+      <h3>${esc(o.name)}</h3>
+      <div class="by">${o.where === "Rwanda" ? "📍" : o.where === "Africa" ? "🌍" : "🌐"} ${esc(o.place || o.where)}</div>
+      <p class="small" style="margin:0 0 10px">${esc(o.what)}</p>
+      <div class="row">
+        ${o.phone ? `<a class="btn primary" href="tel:${esc(o.phone)}">Call ${esc(o.phone)}</a>` : ""}
+        ${o.url ? `<a class="btn" href="${esc(o.url)}" target="_blank" rel="noopener">Website ↗</a>` : ""}
+      </div>
     </div>`;
 
   const wordCard = (w) => `
@@ -139,7 +181,7 @@
     const today = new Date();
     const d = parseIso(params.get("d")) || today;
     const isToday = isoDate(d) === isoDate(today);
-    const { word: w, quote, poem, book } = dailyPicks(d);
+    const { word: w, quote, poem, book, story, video } = dailyPicks(d);
     const topic = topicById(w.topic);
     const journal = store.get("ah_journal", {});
     const entry = journal[isoDate(d)] || "";
@@ -188,6 +230,12 @@
       <div class="eyebrow" style="margin-top:22px">Poem for today</div>
       ${poemCard(poem)}
 
+      <div class="eyebrow" style="margin-top:22px">Story for today</div>
+      ${storyCard(story)}
+
+      <div class="eyebrow" style="margin-top:22px">Watch today</div>
+      ${videoCard(video)}
+
       <div class="eyebrow" style="margin-top:22px">Book to explore</div>
       ${bookCard(book)}
 
@@ -226,8 +274,11 @@
     const speeches = SPEECHES.filter((s) => hasTopic(s, id));
     const quotes = QUOTES.filter((q) => hasTopic(q, id));
     const books = BOOKS.filter((b) => hasTopic(b, id));
-    const talks = TALKS.filter((x) => hasTopic(x, id));
-    const ongera = id === "addiction" || id === "family";
+    const videos = VIDEOS.filter((x) => hasTopic(x, id));
+    const stories = STORIES.filter((x) => hasTopic(x, id));
+    const films = FILMS.filter((x) => hasTopic(x, id));
+    const podcasts = PODCASTS.filter((x) => hasTopic(x, id));
+    const orgs = ORGS.filter((x) => hasTopic(x, id));
 
     return `
       <a href="#/topics" class="btn" style="margin-bottom:14px">‹ All topics</a>
@@ -257,14 +308,17 @@
         <div class="kinya"><b>${esc(t.kinya.phrase)}</b><span class="muted">${esc(t.kinya.meaning)}</span></div>
       </section>
 
-      ${ongera ? ongeraCard() : ""}
-
       ${section("Words for this journey", words.map(wordCard))}
+      ${section("Stories of people who made it through", stories.map(storyCard))}
       ${section("Speeches", speeches.map(speechCard))}
+      ${section("Videos to watch", videos.map(videoCard))}
       ${section("Poems", poems.map((p) => poemCard(p)))}
       ${section("Quotes", quotes.map(quoteCard))}
       ${section("Books", books.map(bookCard))}
-      ${section("Talks to watch", talks.map(talkCard))}
+      ${section("Films", films.map(filmCard))}
+      ${section("Podcasts", podcasts.map(podcastCard))}
+      ${section("Organisations that can help", orgs.map(orgCard))}
+      <p class="small muted" style="margin-top:10px"><a href="#/help">See every helpline and organisation →</a></p>
       ${credit()}`;
   }
 
@@ -272,8 +326,9 @@
     cards.length ? `<h2 style="margin-top:26px">${esc(title)}</h2>${cards.join("")}` : "";
 
   const LIB_TYPES = [
-    ["poems", "Poems"], ["speeches", "Speeches"], ["quotes", "Quotes"],
-    ["books", "Books"], ["talks", "Talks"], ["words", "All words"]
+    ["poems", "Poems"], ["speeches", "Speeches"], ["stories", "Stories"], ["quotes", "Quotes"],
+    ["books", "Books"], ["videos", "YouTube"], ["films", "Films"], ["podcasts", "Podcasts"],
+    ["orgs", "Organisations"], ["words", "All words"]
   ];
 
   function viewLibrary(params) {
@@ -281,8 +336,14 @@
     const topic = params.get("topic") || "";
     const q = (params.get("q") || "").toLowerCase();
 
-    const src = { poems: POEMS, speeches: SPEECHES, quotes: QUOTES, books: BOOKS, talks: TALKS, words: WORDS }[type];
-    const render = { poems: (p) => poemCard(p), speeches: speechCard, quotes: quoteCard, books: bookCard, talks: talkCard, words: wordCard }[type];
+    const src = {
+      poems: POEMS, speeches: [...SPEECHES, ...VIDEOS.filter((v) => v.kind === "speech")], stories: STORIES,
+      quotes: QUOTES, books: BOOKS, videos: VIDEOS, films: FILMS, podcasts: PODCASTS, orgs: ORGS, words: WORDS
+    }[type];
+    const render = {
+      poems: (p) => poemCard(p), speeches: (s) => (s.kind ? videoCard(s) : speechCard(s)), stories: storyCard,
+      quotes: quoteCard, books: bookCard, videos: videoCard, films: filmCard, podcasts: podcastCard, orgs: orgCard, words: wordCard
+    }[type];
     const items = src.filter((it) => {
       if (topic && !hasTopic(it, topic)) return false;
       if (q && !JSON.stringify(it).toLowerCase().includes(q)) return false;
@@ -298,7 +359,7 @@
 
     return `
       <h1>Library</h1>
-      <p class="muted">Poems, speeches, quotes, books and talks — all chosen to help you heal.</p>
+      <p class="muted">Poems, speeches, true stories, quotes, books, YouTube videos, films, podcasts and organisations, gathered from many places to help you heal and to help you comfort others.</p>
       <div class="chips" role="group" aria-label="Type">
         ${LIB_TYPES.map(([k, l]) => `<a class="chip" href="${link({ type: k })}" aria-pressed="${k === type}">${l}</a>`).join("")}
       </div>
@@ -366,6 +427,7 @@
       if (type === "speech") { const s = SPEECHES.find((x) => x.title === id); return s && speechCard(s); }
       if (type === "quote") { const q = QUOTES.find((x) => x.text === id); return q && quoteCard(q); }
       if (type === "book") { const b = BOOKS.find((x) => x.title === id); return b && bookCard(b); }
+      if (type === "story") { const s = STORIES.find((x) => x.title === id); return s && storyCard(s); }
       return "";
     };
     const cards = favs.map(resolve).filter(Boolean);
@@ -385,24 +447,8 @@
       ${credit()}`;
   }
 
-  function ongeraCard() {
-    const o = HELP.ongera;
-    return `
-      <section class="card ongera">
-        <div class="eyebrow">Partner project</div>
-        <h2>${esc(o.name)}</h2>
-        <p class="small muted" style="margin-top:-6px">${esc(o.tagline)}</p>
-        <p>${esc(o.about)}</p>
-        <ul class="feels small">${o.tracks.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
-        <div class="row" style="margin-top:12px">
-          <a class="btn primary" href="${esc(o.whatsapp)}" target="_blank" rel="noopener">WhatsApp ${esc(o.whatsappLabel)}</a>
-          <a class="btn" href="mailto:${esc(o.email)}">Email</a>
-          <a class="btn" href="${esc(o.website)}" target="_blank" rel="noopener">Website ↗</a>
-        </div>
-      </section>`;
-  }
-
   function viewHelp() {
+    const region = (r) => ORGS.filter((o) => o.where === r).map(orgCard).join("");
     return `
       <h1>Get help now</h1>
       <section class="card danger-card">
@@ -416,12 +462,18 @@
         <p class="small muted" style="margin:10px 0 0">Numbers from public Rwandan government sources. Services can change. If a number does not work, call 112.</p>
       </section>
 
-      ${ongeraCard()}
-
-      <section class="card">
-        <h2>Treatment & care in Rwanda</h2>
-        ${HELP.places.map((p) => `<div style="margin-bottom:12px"><strong>${esc(p.name)}</strong> <span class="muted small">· ${esc(p.where)}</span><div class="small">${esc(p.note)}</div></div>`).join("")}
+      <section class="card soft">
+        <h2>Your nearest health centre</h2>
+        <p class="small" style="margin:0">Most health centres and district hospitals in Rwanda have trained mental-health staff and can refer you. Ask for mental-health services (<em>ubuzima bwo mu mutwe</em>).</p>
       </section>
+
+      <h2 style="margin-top:26px">📍 Organisations in Rwanda</h2>
+      ${region("Rwanda")}
+      <h2 style="margin-top:26px">🌍 Across Africa</h2>
+      ${region("Africa")}
+      <h2 style="margin-top:26px">🌐 Worldwide & online</h2>
+      ${region("Worldwide")}
+      <p class="small muted">Links checked in December 2026. Baho is not connected to these organisations.</p>
 
       <section class="card soft">
         <h2>How to help a friend</h2>
@@ -448,7 +500,7 @@
   const credit = () => `
     <footer class="credit">
       <p>💛 <strong>Baho</strong> — created by Macrine Abikunda.<br>
-      In support of <a href="https://ongeraubeho.rw" target="_blank" rel="noopener">Ongera Ubeho</a> · Live More, Choose Life.</p>
+      Words, stories and support gathered from many voices. <a href="#/help">Find help</a></p>
     </footer>`;
 
   /* ---------- router ---------- */
@@ -503,6 +555,12 @@
     if (sw) {
       const w = WORDS.find((x) => x.word === sw.dataset.speakWord);
       if (w) speak(`Word of the day: ${w.word}. ${w.meaning} ${w.reflection} Say it with me: ${w.affirmation}`, sw);
+      return;
+    }
+    const st = e.target.closest("[data-speak-story]");
+    if (st) {
+      const s = STORIES.find((x) => x.title === st.dataset.speakStory);
+      if (s) speak(`${s.title}. ${s.text} ${s.lesson}`, st);
     }
   });
 

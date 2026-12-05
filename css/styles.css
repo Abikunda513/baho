@@ -223,7 +223,7 @@ details[open] summary::before { content: "▾ "; }
   text-decoration: none; padding: 8px 14px; border-radius: 12px; white-space: nowrap;
 }
 .danger-card { border-color: var(--rose); border-width: 2px; }
-.ongera { background: linear-gradient(150deg, var(--sun-soft), var(--surface)); }
+
 
 /* Saved */
 .empty { text-align: center; color: var(--ink-soft); padding: 30px 10px; }

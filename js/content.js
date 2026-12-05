@@ -1042,7 +1042,7 @@ First: I am not here to shame you. Shame is often what keeps people trapped. You
 
 Second: you are not alone. Many young people in Rwanda and everywhere are fighting the same fight with drugs, alcohol and gambling. Many of them have recovered. Recovery is real.
 
-Third: the opposite of addiction is connection. Tell one person. A parent, a mentor, a counsellor, a health worker, a friend who wants good for you. Programs like Ongera Ubeho exist so that no young person has to fight alone.
+Third: the opposite of addiction is connection. Tell one person. A parent, a mentor, a counsellor, a health worker, a friend who wants good for you. Health centres, helplines like 114, support groups and youth organisations across Rwanda exist so that no young person has to fight alone.
 
 You will not change everything today. But you can make one choice today: to reach out, to wait one more hour, to walk away from one group.
 
@@ -1187,17 +1187,11 @@ const BOOKS = [
   { title: "The Courage to Be Disliked", author: "Ichiro Kishimi & Fumitake Koga", topics: ["firstborn", "words", "future"], why: "A dialogue on freeing yourself from the need for others' approval." },
   { title: "The Four Agreements", author: "Don Miguel Ruiz", topics: ["words"], why: "Four simple principles, including \"be impeccable with your word\" and \"don't take anything personally\"." },
   { title: "Maybe You Should Talk to Someone", author: "Lori Gottlieb", topics: ["general"], why: "A therapist's warm, funny story that makes therapy feel human and less scary." },
-  { title: "Hope for the Flowers", author: "Trina Paulus", topics: ["future", "general"], why: "A short illustrated fable about caterpillars, ambition and becoming who you are meant to be." }
-];
-
-/* ---------------- TALKS (external videos) ---------------- */
-const TALKS = [
-  { title: "The power of vulnerability", speaker: "Brené Brown", url: "https://www.ted.com/talks/brene_brown_the_power_of_vulnerability", topics: ["fear-love", "unworthy"] },
-  { title: "Why we all need to practice emotional first aid", speaker: "Guy Winch", url: "https://www.ted.com/talks/guy_winch_why_we_all_need_to_practice_emotional_first_aid", topics: ["abandoned", "words", "general"] },
-  { title: "Everything you think you know about addiction is wrong", speaker: "Johann Hari", url: "https://www.ted.com/talks/johann_hari_everything_you_think_you_know_about_addiction_is_wrong", topics: ["addiction"] },
-  { title: "How childhood trauma affects health across a lifetime", speaker: "Nadine Burke Harris", url: "https://www.ted.com/talks/nadine_burke_harris_how_childhood_trauma_affects_health_across_a_lifetime", topics: ["poverty", "family", "words"] },
-  { title: "How to make stress your friend", speaker: "Kelly McGonigal", url: "https://www.ted.com/talks/kelly_mcgonigal_how_to_make_stress_your_friend", topics: ["future", "firstborn"] },
-  { title: "Depression, the secret we share", speaker: "Andrew Solomon", url: "https://www.ted.com/talks/andrew_solomon_depression_the_secret_we_share", topics: ["general"] }
+  { title: "Hope for the Flowers", author: "Trina Paulus", topics: ["future", "general"], why: "A short illustrated fable about caterpillars, ambition and becoming who you are meant to be." },
+  { title: "Long Walk to Freedom", author: "Nelson Mandela", topics: ["future", "words", "general"], why: "Mandela's own story of 27 years in prison and choosing reconciliation over revenge." },
+  { title: "I Am Malala", author: "Malala Yousafzai & Christina Lamb", topics: ["words", "future"], why: "A girl who was shot for speaking up, and kept speaking." },
+  { title: "The Pursuit of Happyness", author: "Chris Gardner", topics: ["poverty", "future", "family"], why: "A homeless father raising his son while building a new career from nothing." },
+  { title: "Educated", author: "Tara Westover", topics: ["family", "poverty", "words"], why: "Growing up in a harsh, isolated family and finding yourself through education." }
 ];
 
 /* ---------------- HELP & SUPPORT (Rwanda) ----------------
@@ -1210,26 +1204,7 @@ const HELP = {
     { name: "RBC Health Call Centre", number: "114", note: "Toll-free. Rwanda Biomedical Centre — health and mental health information and referral." },
     { name: "Child Helpline", number: "116", note: "Toll-free. For children and young people, and for reporting child abuse." },
     { name: "Gender-Based Violence (RIB)", number: "3512", note: "Toll-free. Report gender-based or domestic violence; links to Isange One Stop Centres." }
-  ],
-  places: [
-    { name: "Ndera Neuropsychiatric Hospital", where: "Kicukiro, Kigali", note: "Rwanda's main psychiatric hospital. Its Icyizere centre offers addiction treatment, including for opioids." },
-    { name: "Isange Rehabilitation Center", where: "Huye, Southern Province", note: "Treatment for alcohol, drug and behavioural addictions such as gambling." },
-    { name: "Your nearest health centre or district hospital", where: "Across Rwanda", note: "Many have trained mental-health nurses and can refer you. Ask for mental-health services (ubuzima bwo mu mutwe)." }
-  ],
-  ongera: {
-    name: "Ongera Ubeho — Youth & Family Mentorship Hub",
-    tagline: "Live More · Choose Life",
-    about:
-      "A community-based hub in Kigali that connects struggling youth (12–25), street children and worried parents with trained, Kinyarwanda-speaking mentors. It focuses on drug & substance abuse, gambling addiction, peer pressure, family communication breakdown, and street children.",
-    tracks: [
-      "Family Mentorship (Prevention): parents and youth register by WhatsApp or basic phone and are matched with a mentor — face-to-face, by phone or in small groups.",
-      "Street Youth Rehabilitation: weekly outreach, food, hygiene and first aid, then mentorship, life skills, psychosocial support and family reintegration at a community safe space."
-    ],
-    website: "https://ongeraubeho.rw",
-    whatsapp: "https://wa.me/250782250694",
-    whatsappLabel: "+250 782 250 694",
-    email: "Ongeraubehohubrwanda@gmail.com"
-  }
+  ]
 };
 
 const KINYA_PHRASES = [

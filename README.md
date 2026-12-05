@@ -6,11 +6,8 @@
 
 Baho is a free, installable web app (PWA) for anyone carrying a heavy heart. Every day it gives one
 **word of the day** with its meaning, a reflection, an affirmation, a small step and a private journal prompt. It
-also includes poems, speeches, quotes, book recommendations, video talks and calming tools.
-
-It is made in support of **[Ongera Ubeho](https://ongeraubeho.rw)** — *Live More · Choose Life* — a youth and family
-mentorship hub in Kigali that helps young people facing drug and substance abuse, gambling addiction, peer pressure,
-family breakdown and life on the streets.
+also gathers poems, speeches, true stories, quotes, books, YouTube videos, films, podcasts and organisations from many
+places, so people can find comfort and help comfort others.
 
 ## Who it is for
 
@@ -29,12 +26,19 @@ family breakdown and life on the streets.
 
 ## Features
 
-- **Today**: a word of the day that changes every day (43 words, including Kinyarwanda words like *Komera* and *Urakundwa*). Each one has a reflection, an affirmation, a small step, a journal prompt, a quote, a poem and a book for the day. You can go back or forward a day, share it or listen to it.
+- **Today**: a word of the day that changes every day (43 words, including Kinyarwanda words like *Komera* and *Urakundwa*). Each one has a reflection, an affirmation, a small step, a journal prompt, a quote, a poem, a story, a video and a book for the day. You can go back or forward a day, share it or listen to it.
 - **Topics**: a page for each struggle, with what it can feel like, a truth to hold, a practice, a Kinyarwanda phrase and related content.
-- **Library**: 15 poems (original ones plus public-domain classics by Dickinson, Henley, Hughes and Dunbar), 8 original speeches, 30 quotes, 26 books and 6 talks. You can filter by topic and search.
+- **Library** (filter by topic and search):
+  - 15 poems: original ones plus public-domain classics by Dickinson, Henley, Hughes and Dunbar
+  - 11 speeches: 8 original ones, plus Steve Jobs, J.K. Rowling and Admiral McRaven on YouTube
+  - 14 stories: 10 real lives, such as Immaculée Ilibagiza, William Kamkwamba, Mandela and Malala, plus 4 original short stories
+  - 30 quotes and 30 books
+  - 20 YouTube videos: TED talks such as Brené Brown, Johann Hari and Lizzie Velasquez, plus channels such as Therapy in a Nutshell
+  - 8 films and 6 podcasts
+  - 30 organisations in Rwanda, across Africa and worldwide
 - **Calm**: guided breathing, 5-4-3-2-1 grounding, a 15-minute "ride the craving wave" timer and a tool that answers the inner critic with kinder words.
 - **Saved**: favourites and journal entries, kept privately on the phone (`localStorage`). Nothing is sent anywhere.
-- **Help now**: Rwandan helplines (112, 114, 116, 3512), treatment centres, Ongera Ubeho's contact details and how to help a friend.
+- **Help now**: Rwandan helplines (112, 114, 116, 3512), organisations in Rwanda, Africa and worldwide (including online support groups for addiction), and how to help a friend.
 - Works offline after the first visit, can be installed on a phone's home screen, and supports light and dark mode.
 
 ## Run it
@@ -50,7 +54,7 @@ You can also host it for free on **GitHub Pages**: Settings → Pages → Deploy
 
 ## Add or edit content
 
-All the words, poems, speeches, quotes, books, talks and helplines are in [`js/content.js`](js/content.js).
+Words, poems, speeches, quotes, books and helplines are in [`js/content.js`](js/content.js). Organisations, videos, stories, films and podcasts are in [`js/resources.js`](js/resources.js).
 To add content, add a new object to the right list. Each item's `topics` must use the topic ids listed at the top
 of that file.
 
@@ -64,6 +68,6 @@ Please check them from time to time.
 
 ## Credits
 
-- Original words, poems, speeches and quotes signed "Baho" were written for this app.
-- The classic poems are in the public domain. Books and talks are recommendations only.
+- Original words, poems, speeches, short stories and quotes signed "Baho" were written for this app. Real-life stories are short summaries in our own words.
+- The classic poems are in the public domain. Books, videos, films, podcasts and organisations are recommendations only; Baho is not connected to them.
 - Made with love for everyone who needs to hear: **Urakundwa — you are loved.**
