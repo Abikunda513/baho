@@ -448,171 +448,182 @@
       ${credit()}`;
   }
 
-  /* ---------- daily notifications ---------- */
-  // ntfy topics are named by the hour in Kigali time (UTC+2). Convert the person's local hour to Kigali's.
-  const KIGALI_OFFSET_MIN = 120;
-  const ntfyTopic = (localHour) => {
-    const localOffsetMin = -new Date().getTimezoneOffset();
-    const kigaliHour = mod(Math.round(localHour + (KIGALI_OFFSET_MIN - localOffsetMin) / 60), 24);
-    return `baho-word-${pad(kigaliHour)}`;
+  /* ---------- daily notifications (Web Push) ---------- */
+  // Public keys only. The matching private keys are GitHub Actions secrets used by
+  // .github/workflows/daily-push.yml, which sends the notifications every hour.
+  const PUSH = {
+    vapidPublicKey: "BNVEkub8jZE93g_oREGOIwBbEoiHg_TwbqQV5hYv55G9qRai44WewZm4CgvCFGvAgkArpK53bucmanWnBtWksGw",
+    // Sign-ups are encrypted with this key, so only the Baho job can read them.
+    relayPublicKey: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxP8FxVWb6vU10T5HNi01La6InBnZ4bIxcx9P8r8LZtKCylnNR+lW2zLNkhXc+fd6VzxduEytIh34Zckgy0cvPEzoPAzBxepMhFMCgJ1g+nd0bviw7k9HP8vFc1s6gSaAkncTdRt0zI9nb5nt52ZetFkwlrb4TsDOVgqvKMI1bpEkBKlM+2vHgZ5bYLLmNzVDuS3iwvFvIZpG8P4ZOsYyZWn/+XtvuRMkSMTVpijing3/ZKgtUH5uD3Ihy8aCWujGPfNb/nxyVCyc+g9DCgxxbkg/1qB+TZ6xSHkUjA1ZwIkkgJ9zum1nKJAuL9PcjXzq1daV8mApv2ibeWaAOtj4UQIDAQAB",
+    // A free relay that carries the encrypted sign-ups to the job (Baho has no server of its own).
+    relayUrl: "https://ntfy.sh/baho-signup-rgqsdvjows9i"
   };
   const hourLabel = (h) => new Date(2000, 0, 1, h, 0).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-
-  function viewRemind() {
-    const hour = Number(store.get("ah_ntfy_hour", 7));
-    const topic = ntfyTopic(hour);
-    return `
-      <h1>🔔 Daily notifications</h1>
-      <p class="muted">Get the word of the day as a notification on your phone, at the time you choose.</p>
-
-      <section class="card">
-        <div class="eyebrow">iPhone & Android · recommended</div>
-        <h2>Get notifications with the free ntfy app</h2>
-        <p class="small">ntfy is a free notification app. No account, no email and no sign-up needed.</p>
-        <ol class="steps">
-          <li><strong>Install ntfy</strong> (free):
-            <div class="row" style="margin-top:6px">
-              <a class="btn ${isIOS() ? "primary" : ""}" href="https://apps.apple.com/us/app/ntfy/id1625396347" target="_blank" rel="noopener">📱 App Store (iPhone)</a>
-              <a class="btn ${isIOS() ? "" : "primary"}" href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">▶ Google Play (Android)</a>
-            </div>
-          </li>
-          <li style="margin-top:10px"><strong>Choose your time:</strong>
-            <div class="row" style="margin-top:6px">
-              <select id="ntfyHour" aria-label="Notification time" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">
-                ${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === hour ? "selected" : ""}>${esc(hourLabel(h))}</option>`).join("")}
-              </select>
-            </div>
-          </li>
-          <li style="margin-top:10px"><strong>Copy this name:</strong>
-            <div class="row" style="margin-top:6px">
-              <code id="ntfyTopic" style="font-size:1.1rem;font-weight:800;background:var(--brand-soft);color:var(--brand);padding:8px 12px;border-radius:10px">${esc(topic)}</code>
-              <button class="btn" id="ntfyCopy">📋 Copy</button>
-            </div>
-          </li>
-          <li style="margin-top:10px">Open <strong>ntfy</strong>, tap <strong>+</strong>, paste the name, and tap <strong>Subscribe</strong>. On iPhone, tap <em>Allow</em> when it asks about notifications.</li>
-        </ol>
-        <p class="small muted" style="margin:10px 0 0">The word arrives every day around your chosen time (it can be a few minutes late). To change the time, unsubscribe in ntfy and subscribe to the new name. To stop, unsubscribe.</p>
-      </section>
-
-      <details class="card">
-        <summary>Android only: notifications straight from Baho (without ntfy)</summary>
-        <div style="margin-top:12px">
-        <ol class="steps small">
-        <ol class="steps small">
-          <li>Install Baho: in Chrome, tap ⋮ → <em>Add to Home screen</em> (or <em>Install app</em>).</li>
-          <li>Open Baho from your home screen.</li>
-          <li>Choose your time, then tap <strong>Turn on notifications</strong> and choose <em>Allow</em>.</li>
-        </ol>
-        <div class="row" style="margin-top:14px">
-          <label for="notifyTime"><strong>Notify me at</strong></label>
-          <input id="notifyTime" type="time" value="${esc(store.get("ah_notify_time", "07:00"))}" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">
-        </div>
-        <p class="small muted" style="margin:6px 0 0">The notification comes at this time or soon after, never before. Your phone decides the exact minute.</p>
-        <div class="row" style="margin-top:12px"><button class="btn primary" id="notifyBtn">Turn on notifications</button><button class="btn" id="notifyTest">Send a test</button></div>
-        <p id="notifyStatus" class="small muted" style="margin:10px 0 0" aria-live="polite"></p>
-        </div>
-      </details>
-      ${credit()}`;
-  }
+  const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const pushSupported = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  // The job works in UTC; convert the person's local hour.
+  const utcHour = (localHour) => mod(Math.round(localHour + new Date().getTimezoneOffset() / 60), 24);
+  const b64ToBytes = (s) => {
+    const b = s.replace(/-/g, "+").replace(/_/g, "/");
+    return Uint8Array.from(atob(b + "===".slice((b.length + 3) % 4)), (c) => c.charCodeAt(0));
+  };
+  const bytesToB64 = (buf) => { let s = ""; new Uint8Array(buf).forEach((x) => { s += String.fromCharCode(x); }); return btoa(s); };
 
   async function swReg() {
     if (!("serviceWorker" in navigator)) return null;
     try { return await navigator.serviceWorker.ready; } catch (e) { return null; }
   }
-
-  async function updateNotifyStatus() {
-    const el = document.getElementById("notifyStatus");
-    if (!el) return;
-    if (!("Notification" in window)) { el.textContent = "This browser cannot show notifications. Try Chrome on Android."; return; }
-    if (Notification.permission === "denied") { el.textContent = "Notifications are blocked for Baho. Allow them in your browser's site settings, then try again."; return; }
+  async function currentSub() {
     const reg = await swReg();
-    if (reg && "periodicSync" in reg) {
-      const tags = await reg.periodicSync.getTags().catch(() => []);
-      if (tags.includes("baho-daily")) {
-        el.textContent = "✅ Daily notifications are on for this phone.";
-        document.getElementById("notifyBtn").textContent = "Turn off notifications";
-        return;
-      }
-    }
-    el.textContent = Notification.permission === "granted" ? "Notifications are allowed, but daily notifications are not on yet." : "";
+    return reg && reg.pushManager ? reg.pushManager.getSubscription() : null;
   }
 
-  // The service worker reads the chosen time from the Cache API (it cannot read localStorage).
-  async function saveNotifyTime(time) {
-    store.set("ah_notify_time", time);
-    try { const c = await caches.open("baho-meta"); await c.put("notify-time", new Response(time)); } catch (e) { /* offline storage unavailable */ }
+  // Encrypt (AES-GCM, key wrapped with RSA-OAEP) and post a sign-up message to the relay.
+  async function sendSignup(payload) {
+    const rsa = await crypto.subtle.importKey("spki", b64ToBytes(PUSH.relayPublicKey), { name: "RSA-OAEP", hash: "SHA-256" }, false, ["encrypt"]);
+    const aes = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt"]);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const c = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aes, new TextEncoder().encode(JSON.stringify(payload)));
+    const k = await crypto.subtle.encrypt({ name: "RSA-OAEP" }, rsa, await crypto.subtle.exportKey("raw", aes));
+    const res = await fetch(PUSH.relayUrl, { method: "POST", body: JSON.stringify({ v: 1, k: bytesToB64(k), iv: bytesToB64(iv), c: bytesToB64(c) }) });
+    if (!res.ok) throw new Error(`relay ${res.status}`);
+    store.set("ah_push_sent", Date.now());
+  }
+
+  async function turnOnPush(hour) {
+    if ((await Notification.requestPermission()) !== "granted") throw new Error("denied");
+    const reg = await swReg();
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(PUSH.vapidPublicKey) });
+    await sendSignup({ action: "subscribe", sub: sub.toJSON(), hour: utcHour(hour) });
+    store.set("ah_push_on", true);
+    store.set("ah_push_hour", hour);
+  }
+
+  async function turnOffPush() {
+    const sub = await currentSub();
+    if (sub) {
+      await sendSignup({ action: "unsubscribe", endpoint: sub.endpoint }).catch(() => {});
+      await sub.unsubscribe().catch(() => {});
+    }
+    store.set("ah_push_on", false);
+  }
+
+  // Re-send the sign-up every few days, so the daily job never loses anyone.
+  async function refreshPushSignup() {
+    try {
+      if (!store.get("ah_push_on", false) || !pushSupported() || Notification.permission !== "granted") return;
+      if (Date.now() - store.get("ah_push_sent", 0) < 3 * 864e5) return;
+      const sub = await currentSub();
+      if (sub) await sendSignup({ action: "subscribe", sub: sub.toJSON(), hour: utcHour(store.get("ah_push_hour", 7)) });
+    } catch (e) { /* try again next time */ }
+  }
+
+  function viewRemind() {
+    const hour = Number(store.get("ah_push_hour", 7));
+    const needsHomeScreen = isIOS() && !isStandalone();
+    return `
+      <h1>🔔 Daily notifications</h1>
+      <p class="muted">Get the word of the day as a notification from Baho, every day at the time you choose.</p>
+      ${needsHomeScreen ? `
+      <section class="card soft">
+        <h2>iPhone: first add Baho to your Home Screen</h2>
+        <ol class="steps">
+          <li>In Safari, tap the <strong>Share</strong> button (the square with an arrow ⬆︎).</li>
+          <li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+          <li>Open <strong>Baho</strong> from your Home Screen and tap 🔔 again.</li>
+        </ol>
+        <p class="small muted" style="margin:8px 0 0">Apple only allows notifications for apps on the Home Screen (iOS 16.4 or newer).</p>
+      </section>` : ""}
+      <section class="card">
+        <h2>Turn on notifications</h2>
+        <div class="row">
+          <label for="pushHour"><strong>Notify me at</strong></label>
+          <select id="pushHour" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">
+            ${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === hour ? "selected" : ""}>${esc(hourLabel(h))}</option>`).join("")}
+          </select>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary" id="pushBtn">Turn on notifications</button>
+          <button class="btn" id="pushTest">Send a test</button>
+        </div>
+        <p id="pushStatus" class="small" style="margin:10px 0 0" aria-live="polite"></p>
+        <p class="small muted" style="margin:10px 0 0">When your phone asks, tap <em>Allow</em>. The word arrives every day around your chosen time (it can be a few minutes late), and the first one can take up to an hour to be set up.</p>
+      </section>
+      ${credit()}`;
+  }
+
+  async function updatePushStatus() {
+    const el = document.getElementById("pushStatus");
+    const btn = document.getElementById("pushBtn");
+    if (!el) return;
+    if (!pushSupported()) {
+      btn.disabled = true;
+      el.textContent = isIOS()
+        ? "Add Baho to your Home Screen first (see above), then open it from there."
+        : "This browser can't receive notifications. Please use Chrome, Edge, Firefox or Safari.";
+      return;
+    }
+    if (Notification.permission === "denied") {
+      el.textContent = isIOS()
+        ? "Notifications are blocked. Open iPhone Settings → Notifications → Baho → turn on Allow Notifications."
+        : "Notifications are blocked for Baho. Allow them in your browser's site settings, then try again.";
+      return;
+    }
+    const on = !!(await currentSub()) && store.get("ah_push_on", false);
+    btn.textContent = on ? "Turn off notifications" : "Turn on notifications";
+    el.textContent = on ? `✅ Notifications are on — every day at ${hourLabel(store.get("ah_push_hour", 7))}.` : "";
   }
 
   function wireRemind() {
-    const hourEl = document.getElementById("ntfyHour");
-    const topicEl = document.getElementById("ntfyTopic");
-    hourEl.addEventListener("change", () => {
-      store.set("ah_ntfy_hour", Number(hourEl.value));
-      topicEl.textContent = ntfyTopic(Number(hourEl.value));
-    });
-    document.getElementById("ntfyCopy").addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(topicEl.textContent); toast("Copied — now paste it in ntfy"); }
-      catch (e) {
-        const r = document.createRange(); r.selectNodeContents(topicEl);
-        const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-        toast("Select and copy the name above");
+    const hourEl = document.getElementById("pushHour");
+    const btn = document.getElementById("pushBtn");
+    const status = document.getElementById("pushStatus");
+
+    hourEl.addEventListener("change", async () => {
+      const h = Number(hourEl.value);
+      store.set("ah_push_hour", h);
+      if (store.get("ah_push_on", false) && (await currentSub())) {
+        try { await turnOnPush(h); toast(`Time changed to ${hourLabel(h)}`); }
+        catch (e) { toast("Could not change the time — check your internet"); }
       }
+      updatePushStatus();
     });
 
-    const btn = document.getElementById("notifyBtn");
-    const status = document.getElementById("notifyStatus");
-    const timeEl = document.getElementById("notifyTime");
-    saveNotifyTime(timeEl.value || "07:00");
-    timeEl.addEventListener("change", () => {
-      const t = timeEl.value || "07:00";
-      saveNotifyTime(t);
-      const [h, m] = t.split(":").map(Number);
-      toast(`Notification time saved: ${new Date(2000, 0, 1, h, m).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`);
-    });
     btn.addEventListener("click", async () => {
-      if (!("Notification" in window)) { updateNotifyStatus(); return; }
-      const reg = await swReg();
-      if (!reg) { status.textContent = "Open Baho from its web address to use notifications."; return; }
-      const supported = "periodicSync" in reg;
-      if (supported && (await reg.periodicSync.getTags().catch(() => [])).includes("baho-daily")) {
-        await reg.periodicSync.unregister("baho-daily").catch(() => {});
-        btn.textContent = "Turn on notifications";
-        status.textContent = "Daily notifications are off.";
-        return;
-      }
-      const perm = await Notification.requestPermission();
-      if (perm !== "granted") { updateNotifyStatus(); return; }
-      if (!supported) {
-        status.textContent = "This phone or browser can't receive daily notifications from web apps yet (iPhones can't). Try Chrome on Android.";
-        return;
-      }
+      btn.disabled = true;
       try {
-        const p = await navigator.permissions.query({ name: "periodic-background-sync" });
-        if (p.state !== "granted") {
-          status.textContent = "Almost there: install Baho to your home screen first (Chrome ⋮ → Add to Home screen), open it from there, and tap this button again.";
-          return;
+        if (store.get("ah_push_on", false) && (await currentSub())) {
+          await turnOffPush();
+          toast("Notifications are off");
+        } else {
+          status.textContent = "Setting up…";
+          await turnOnPush(Number(hourEl.value));
+          toast("Notifications are on 🔔");
         }
-        await reg.periodicSync.register("baho-daily", { minInterval: 60 * 60 * 1000 });
-        updateNotifyStatus();
-        toast("Daily notifications are on 🔔");
       } catch (e) {
-        status.textContent = "Your phone did not allow daily notifications. Check that Baho is installed and notifications are allowed.";
+        if (e && e.message === "denied") { btn.disabled = false; updatePushStatus(); return; }
+        status.textContent = "Something went wrong. Check your internet connection and try again.";
+        btn.disabled = false;
+        return;
       }
+      btn.disabled = false;
+      updatePushStatus();
     });
 
-    document.getElementById("notifyTest").addEventListener("click", async () => {
-      if (!("Notification" in window)) { updateNotifyStatus(); return; }
-      if ((await Notification.requestPermission()) !== "granted") { updateNotifyStatus(); return; }
+    document.getElementById("pushTest").addEventListener("click", async () => {
+      if (!("Notification" in window)) { updatePushStatus(); return; }
+      if ((await Notification.requestPermission()) !== "granted") { updatePushStatus(); return; }
       const reg = await swReg();
       if (reg && reg.active) { reg.active.postMessage({ type: "baho-test-notification" }); toast("Test sent"); }
       else {
         const w = wordForDate(new Date());
-        new Notification(`Word of the day: ${w.word}`, { body: `“${w.affirmation}”`, icon: "icons/icon.svg" });
+        new Notification(`Word of the day: ${w.word}`, { body: `“${w.affirmation}”`, icon: "icons/icon-192.png" });
       }
     });
 
-    updateNotifyStatus();
+    updatePushStatus();
   }
 
   function viewHelp() {
@@ -838,6 +849,7 @@
 
   window.addEventListener("hashchange", route);
   route();
+  refreshPushSignup();
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("sw.js").catch(() => {});

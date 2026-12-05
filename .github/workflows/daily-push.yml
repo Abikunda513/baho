@@ -1,0 +1,51 @@
+name: Daily notifications
+
+# Every hour: read new sign-ups and send the word-of-the-day notification to everyone
+# whose chosen time has arrived. See scripts/daily-push.mjs.
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Send a test notification to every subscriber now"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # saves the encrypted subscriber list on the "subscribers" branch
+  actions: write  # keeps this schedule switched on
+
+concurrency:
+  group: daily-push
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install web-push
+        run: npm install --no-save --no-package-lock web-push@3.6.7
+      - name: Send notifications
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          RELAY_PRIVATE_KEY: ${{ secrets.RELAY_PRIVATE_KEY }}
+          STORE_KEY: ${{ secrets.STORE_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/daily-push.mjs ${{ (github.event_name == 'workflow_dispatch' && inputs.test) && '--test' || '' }}
+
+      # GitHub pauses scheduled jobs in repos with no activity for 60 days.
+      # Re-enabling the workflow once a week keeps the daily notifications running.
+      - name: Keep schedule active
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date -u +%u%H)" = "100" ]; then
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/daily-push.yml/enable" && echo "Schedule kept active"
+          fi

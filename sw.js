@@ -1,8 +1,7 @@
 // Baho service worker: offline support + morning word-of-the-day notifications.
 importScripts("./js/content.js"); // gives WORDS and wordForDate()
 
-const CACHE = "baho-v7";
-const META = "baho-meta"; // remembers the last day we notified
+const CACHE = "baho-v8";
 const ASSETS = [
   "./",
   "./index.html",
@@ -11,6 +10,9 @@ const ASSETS = [
   "./js/resources.js",
   "./js/app.js",
   "./icons/icon.svg",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/apple-touch-icon.png",
   "./manifest.webmanifest"
 ];
 
@@ -21,7 +23,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== META).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -43,41 +45,27 @@ self.addEventListener("fetch", (e) => {
   );
 });
 
-/* ---------- morning notification ---------- */
-const pad = (n) => String(n).padStart(2, "0");
-const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
-async function showWordOfTheDay({ force = false } = {}) {
-  const now = new Date();
-  const today = isoDate(now);
-  const meta = await caches.open(META);
-  const last = await meta.match("last-notified");
-  if (!force) {
-    if (last && (await last.text()) === today) return; // already shown today
-    // Wait until the person's chosen time (default 07:00).
-    const saved = await meta.match("notify-time");
-    const [h, m] = (saved ? await saved.text() : "07:00").split(":").map(Number);
-    if (now.getHours() * 60 + now.getMinutes() < (h || 0) * 60 + (m || 0)) return;
-  }
-  const w = wordForDate(now);
+/* ---------- daily notification ---------- */
+// The hourly GitHub job sends an empty-content push at each person's chosen time.
+// We work out today's word here, on the phone, so it always matches the app.
+async function showWordOfTheDay() {
+  const w = wordForDate(new Date());
   await self.registration.showNotification(`Word of the day: ${w.word}`, {
     body: `${w.meaning}\n“${w.affirmation}”`,
-    icon: "icons/icon.svg",
-    badge: "icons/icon.svg",
+    icon: "icons/icon-192.png",
+    badge: "icons/icon-192.png",
     tag: "baho-daily",
     data: { url: "./#/today" }
   });
-  await meta.put("last-notified", new Response(today));
 }
 
-// Android Chrome (installed app): the browser wakes us about once a day.
-self.addEventListener("periodicsync", (e) => {
-  if (e.tag === "baho-daily") e.waitUntil(showWordOfTheDay());
+self.addEventListener("push", (e) => {
+  e.waitUntil(showWordOfTheDay());
 });
 
 // The app can ask for a test notification.
 self.addEventListener("message", (e) => {
-  if (e.data && e.data.type === "baho-test-notification") e.waitUntil(showWordOfTheDay({ force: true }));
+  if (e.data && e.data.type === "baho-test-notification") e.waitUntil(showWordOfTheDay());
 });
 
 self.addEventListener("notificationclick", (e) => {
