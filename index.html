@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Abikunda Hope</title>
+  <meta name="description" content="A daily word of hope for anyone healing from abandonment, fear, hurtful words, poverty, firstborn pressure or addiction. Created by Macrine Abikunda.">
+  <meta name="theme-color" content="#1f5f5b">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <a href="#/today" class="brand" aria-label="Abikunda Hope home">
+      <img src="icons/icon.svg" alt="" width="34" height="34">
+      <span>
+        <strong>Abikunda Hope</strong>
+        <small>A daily word of healing</small>
+      </span>
+    </a>
+    <a href="#/help" class="sos" aria-label="Get help now">Help now</a>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <nav class="tabbar" aria-label="Main">
+    <a href="#/today" data-tab="today"><span aria-hidden="true">☀️</span>Today</a>
+    <a href="#/topics" data-tab="topics"><span aria-hidden="true">🧭</span>Topics</a>
+    <a href="#/library" data-tab="library"><span aria-hidden="true">📚</span>Library</a>
+    <a href="#/calm" data-tab="calm"><span aria-hidden="true">🌬️</span>Calm</a>
+    <a href="#/saved" data-tab="saved"><span aria-hidden="true">💛</span>Saved</a>
+  </nav>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/content.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

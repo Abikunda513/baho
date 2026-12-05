@@ -1,0 +1,13 @@
+{
+  "name": "Abikunda Hope — A daily word of healing",
+  "short_name": "Abikunda",
+  "description": "A daily word of hope, poems, speeches, quotes, books and support for mental health. Created by Macrine Abikunda.",
+  "start_url": "./index.html#/today",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf7f1",
+  "theme_color": "#1f5f5b",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
