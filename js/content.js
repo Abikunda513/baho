@@ -1216,3 +1216,15 @@ const KINYA_PHRASES = [
   { rw: "Nta joro ridacya", en: "There is no night that does not end in morning." },
   { rw: "Ongera ubeho", en: "Live again — choose life." }
 ];
+
+/* ---------------- WORD FOR A DATE ----------------
+ * Shared by the app and the service worker (morning notifications),
+ * so everyone sees the same word on the same day.
+ */
+function bahoDayNumber(d) {
+  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+}
+function wordForDate(d) {
+  const n = bahoDayNumber(d);
+  return WORDS[((n % WORDS.length) + WORDS.length) % WORDS.length];
+}

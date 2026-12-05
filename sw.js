@@ -1,5 +1,8 @@
-// Offline support: cache the app shell so it works without internet.
-const CACHE = "baho-v3";
+// Baho service worker: offline support + morning word-of-the-day notifications.
+importScripts("./js/content.js"); // gives WORDS and wordForDate()
+
+const CACHE = "baho-v4";
+const META = "baho-meta"; // remembers the last day we notified
 const ASSETS = [
   "./",
   "./index.html",
@@ -18,7 +21,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== META).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -37,5 +40,54 @@ self.addEventListener("fetch", (e) => {
         return res;
       })
       .catch(() => caches.match(req).then((r) => r || caches.match("./index.html")))
+  );
+});
+
+/* ---------- morning notification ---------- */
+const pad = (n) => String(n).padStart(2, "0");
+const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+async function showWordOfTheDay({ force = false } = {}) {
+  const now = new Date();
+  const today = isoDate(now);
+  const meta = await caches.open(META);
+  const last = await meta.match("last-notified");
+  if (!force) {
+    if (last && (await last.text()) === today) return; // already shown today
+    if (now.getHours() < 5) return; // too early — wait for a later check
+  }
+  const w = wordForDate(now);
+  await self.registration.showNotification(`Word of the day: ${w.word}`, {
+    body: `${w.meaning}\n“${w.affirmation}”`,
+    icon: "icons/icon.svg",
+    badge: "icons/icon.svg",
+    tag: "baho-daily",
+    data: { url: "./#/today" }
+  });
+  await meta.put("last-notified", new Response(today));
+}
+
+// Android Chrome (installed app): the browser wakes us about once a day.
+self.addEventListener("periodicsync", (e) => {
+  if (e.tag === "baho-daily") e.waitUntil(showWordOfTheDay());
+});
+
+// The app can ask for a test notification.
+self.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "baho-test-notification") e.waitUntil(showWordOfTheDay({ force: true }));
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "./#/today", self.registration.scope).href;
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if (c.url.startsWith(self.registration.scope) && "focus" in c) {
+          return c.focus().then((fc) => (fc && fc.navigate ? fc.navigate(url).catch(() => fc) : fc));
+        }
+      }
+      return self.clients.openWindow(url);
+    })
   );
 });
