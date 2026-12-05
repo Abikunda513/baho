@@ -1,4 +1,4 @@
-/* Abikunda Hope — app logic (no frameworks, works offline) */
+/* Baho — app logic (no frameworks, works offline) */
 (function () {
   "use strict";
 
@@ -73,9 +73,9 @@
   async function share(text) {
     const url = location.href.split("#")[0];
     try {
-      if (navigator.share) { await navigator.share({ title: "Abikunda Hope", text, url }); return; }
+      if (navigator.share) { await navigator.share({ title: "Baho", text, url }); return; }
     } catch (e) { if (e && e.name === "AbortError") return; }
-    try { await navigator.clipboard.writeText(`${text}\n\n— Abikunda Hope ${url}`); toast("Copied — paste it anywhere to share"); }
+    try { await navigator.clipboard.writeText(`${text}\n\n— Baho ${url}`); toast("Copied — paste it anywhere to share"); }
     catch (e) { toast("Sharing is not available here"); }
   }
 
@@ -436,7 +436,7 @@
 
       <section class="card">
         <h2>About this app</h2>
-        <p class="small">Abikunda Hope offers encouragement and self-help ideas. It is <strong>not</strong> a replacement for a doctor, psychologist, counsellor or emergency service.</p>
+        <p class="small">Baho offers encouragement and self-help ideas. It is <strong>not</strong> a replacement for a doctor, psychologist, counsellor or emergency service.</p>
       </section>
       ${credit()}`;
   }
@@ -447,7 +447,7 @@
 
   const credit = () => `
     <footer class="credit">
-      <p>💛 <strong>Abikunda Hope</strong> — created by Macrine Abikunda.<br>
+      <p>💛 <strong>Baho</strong> — created by Macrine Abikunda.<br>
       In support of <a href="https://ongeraubeho.rw" target="_blank" rel="noopener">Ongera Ubeho</a> · Live More, Choose Life.</p>
     </footer>`;
 

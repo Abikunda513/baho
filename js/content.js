@@ -1,7 +1,7 @@
 /*
- * Abikunda Hope — content library
+ * Baho — content library
  * --------------------------------
- * Original writing (signed "Abikunda") was written for this app.
+ * Original writing (signed "Baho") was written for this app.
  * Poems marked `pd: true` are in the public domain.
  * Books and talks are recommendations only (title, author, why) — no text is reproduced.
  *
@@ -689,7 +689,7 @@ const WORDS = [
 const POEMS = [
   {
     title: "To the One Who Was Left",
-    author: "Abikunda",
+    author: "Baho",
     topics: ["abandoned"],
     text: `They closed the door,
 and you stood on the other side
@@ -712,7 +712,7 @@ with its doors still open.`
   },
   {
     title: "Firstborn",
-    author: "Abikunda",
+    author: "Baho",
     topics: ["firstborn"],
     text: `I was the first to hold the hoe,
 the first to carry the water,
@@ -733,7 +733,7 @@ because you sat down.`
   },
   {
     title: "A Kinder Mirror",
-    author: "Abikunda",
+    author: "Baho",
     topics: ["body"],
     text: `I used to stand in front of the glass
 like a prisoner before a judge.
@@ -752,7 +752,7 @@ I did.`
   },
   {
     title: "Born in the Dust",
-    author: "Abikunda",
+    author: "Baho",
     topics: ["poverty", "future"],
     text: `They said: you were born in the dust,
 you will die in the dust.
@@ -767,7 +767,7 @@ Watch me grow.`
   },
   {
     title: "The Words They Said",
-    author: "Abikunda",
+    author: "Baho",
     topics: ["words"],
     text: `\"You will never be anything.\"
 I carried that sentence for years
@@ -786,7 +786,7 @@ Lighter now.`
   },
   {
     title: "Afraid to Be Loved",
-    author: "Abikunda",
+    author: "Baho",
     topics: ["fear-love", "unworthy"],
     text: `When you said you loved me
 I looked for the exit,
@@ -805,7 +805,7 @@ I am learning to be held.`
   },
   {
     title: "Tomorrow Is Not a Judge",
-    author: "Abikunda",
+    author: "Baho",
     topics: ["future"],
     text: `I keep putting my life on trial
 before tomorrow even comes:
@@ -823,7 +823,7 @@ Tomorrow can do what tomorrow does.`
   },
   {
     title: "Ongera Ubeho (Live Again)",
-    author: "Abikunda",
+    author: "Baho",
     topics: ["addiction"],
     text: `I was hiding in the bottle,
 in the smoke, in the bet,
@@ -845,7 +845,7 @@ That is what living again means.`
   },
   {
     title: "You Deserve the Love You Give",
-    author: "Abikunda",
+    author: "Baho",
     topics: ["unworthy", "firstborn"],
     text: `You give your last coin,
 your last hour, your last smile
@@ -865,7 +865,7 @@ from your own well.`
   },
   {
     title: "Kitchen Table",
-    author: "Abikunda",
+    author: "Baho",
     topics: ["family"],
     text: `We used to sit here, all of us,
 before the silence moved in
@@ -996,7 +996,7 @@ We wear the mask!`
 const SPEECHES = [
   {
     title: "To the Firstborn Carrying the House",
-    author: "Abikunda",
+    author: "Baho",
     topics: ["firstborn"],
     text: `I see you.
 
@@ -1014,7 +1014,7 @@ Your family needs you — but they need you alive, healthy and whole, not empty.
   },
   {
     title: "To the One Who Was Abandoned",
-    author: "Abikunda",
+    author: "Baho",
     topics: ["abandoned", "unworthy"],
     text: `Maybe it was a father who never came. A mother who left. A partner who promised forever and then disappeared. Friends who walked away when life got hard. Maybe it was a whole society that looked past you as if you did not exist.
 
@@ -1032,7 +1032,7 @@ And until then — do not leave yourself. Be the person who stays for you.`
   },
   {
     title: "To the Young Person Trapped in an Escape",
-    author: "Abikunda",
+    author: "Baho",
     topics: ["addiction"],
     text: `Maybe it started at a party. Maybe a friend said, "Just try it." Maybe you were in so much pain that anything — a drink, a smoke, a bet — felt better than feeling it.
 
@@ -1050,7 +1050,7 @@ Ongera ubeho. Live again. Your life is worth choosing.`
   },
   {
     title: "To the Child Who Grew Up Poor",
-    author: "Abikunda",
+    author: "Baho",
     topics: ["poverty", "future"],
     text: `I know what it is to go to bed hungry. To be sent home from school because the fees were not paid. To see other children with things you could only dream of. To hear adults talk about money in voices full of fear.
 
@@ -1068,7 +1068,7 @@ Keep going. Your children will tell the story of how you broke the cycle.`
   },
   {
     title: "To the One Afraid of Tomorrow",
-    author: "Abikunda",
+    author: "Baho",
     topics: ["future"],
     text: `You lie awake at night, running through every way things could go wrong. You compare yourself with others and feel behind. Part of you has already decided that you will not make it — so why even try?
 
@@ -1082,7 +1082,7 @@ So put down tomorrow's weight. Pick up today's step. That is enough. That is how
   },
   {
     title: "To Everyone Who Was Called Nothing",
-    author: "Abikunda",
+    author: "Baho",
     topics: ["words", "unworthy"],
     text: `"You are useless." "You will never be anything." "I wish you were never born." "Look at you."
 
@@ -1098,7 +1098,7 @@ You are not nothing. You were never nothing. You are someone — and the world i
   },
   {
     title: "To the One Who Hates the Mirror",
-    author: "Abikunda",
+    author: "Baho",
     topics: ["body"],
     text: `I know the feeling of avoiding photos. Of wishing your skin, your nose, your body, your hair were different. Of scrolling through perfect faces and feeling smaller with each one.
 
@@ -1112,7 +1112,7 @@ You were made carefully. You are not a mistake. Start with one kind sentence to 
   },
   {
     title: "To the Heart That Is Afraid to Love",
-    author: "Abikunda",
+    author: "Baho",
     topics: ["fear-love"],
     text: `Maybe you have been hurt so deeply that you built walls around your heart. Maybe you watched love fall apart at home. Maybe someone used your love against you.
 
@@ -1140,24 +1140,24 @@ const QUOTES = [
   { text: "There is no fear in love; but perfect love casteth out fear.", author: "1 John 4:18 (KJV)", topics: ["fear-love"], faith: true },
   { text: "Death and life are in the power of the tongue.", author: "Proverbs 18:21 (KJV)", topics: ["words"], faith: true },
   { text: "The LORD is nigh unto them that are of a broken heart.", author: "Psalm 34:18 (KJV)", topics: ["abandoned", "general"], faith: true },
-  { text: "Their leaving tells the story of their limits, not your worth.", author: "Abikunda", topics: ["abandoned"] },
-  { text: "Love is not a salary you earn by being perfect.", author: "Abikunda", topics: ["unworthy", "fear-love"] },
-  { text: "You are allowed to be a person, not only a provider.", author: "Abikunda", topics: ["firstborn"] },
-  { text: "Fear is very good at telling stories, but it is a terrible prophet.", author: "Abikunda", topics: ["future"] },
-  { text: "Poverty is a situation, not an identity.", author: "Abikunda", topics: ["poverty"] },
-  { text: "Words spoken in anger are not prophecies.", author: "Abikunda", topics: ["words"] },
-  { text: "Your body is not an ornament. It is the home that carried you through every hard day.", author: "Abikunda", topics: ["body"] },
-  { text: "The opposite of addiction is connection.", author: "Abikunda (inspired by Johann Hari)", topics: ["addiction"] },
-  { text: "Walls that keep out pain also keep out joy.", author: "Abikunda", topics: ["fear-love"] },
-  { text: "Rest is not a reward. It is a need — like water.", author: "Abikunda", topics: ["firstborn"] },
-  { text: "Most families who stop talking still love each other. They have just lost the words.", author: "Abikunda", topics: ["family"] },
-  { text: "Asking for help is not weakness. It is how strong people stay strong.", author: "Abikunda", topics: ["general", "addiction"] },
-  { text: "Your beginning is not your ending.", author: "Abikunda", topics: ["poverty", "future"] },
-  { text: "Every wave you ride makes the next one smaller.", author: "Abikunda", topics: ["addiction"] },
-  { text: "Do not let a piece of glass be the judge of a whole human being.", author: "Abikunda", topics: ["body"] },
-  { text: "Ongera ubeho — live again. Not perfectly. Just again.", author: "Abikunda", topics: ["addiction", "general"] },
-  { text: "You were never nothing. You are someone — and the world is waiting to see who you become.", author: "Abikunda", topics: ["words", "unworthy"] },
-  { text: "Healing is not a straight line, and it is still healing.", author: "Abikunda", topics: ["general"] }
+  { text: "Their leaving tells the story of their limits, not your worth.", author: "Baho", topics: ["abandoned"] },
+  { text: "Love is not a salary you earn by being perfect.", author: "Baho", topics: ["unworthy", "fear-love"] },
+  { text: "You are allowed to be a person, not only a provider.", author: "Baho", topics: ["firstborn"] },
+  { text: "Fear is very good at telling stories, but it is a terrible prophet.", author: "Baho", topics: ["future"] },
+  { text: "Poverty is a situation, not an identity.", author: "Baho", topics: ["poverty"] },
+  { text: "Words spoken in anger are not prophecies.", author: "Baho", topics: ["words"] },
+  { text: "Your body is not an ornament. It is the home that carried you through every hard day.", author: "Baho", topics: ["body"] },
+  { text: "The opposite of addiction is connection.", author: "Baho (inspired by Johann Hari)", topics: ["addiction"] },
+  { text: "Walls that keep out pain also keep out joy.", author: "Baho", topics: ["fear-love"] },
+  { text: "Rest is not a reward. It is a need — like water.", author: "Baho", topics: ["firstborn"] },
+  { text: "Most families who stop talking still love each other. They have just lost the words.", author: "Baho", topics: ["family"] },
+  { text: "Asking for help is not weakness. It is how strong people stay strong.", author: "Baho", topics: ["general", "addiction"] },
+  { text: "Your beginning is not your ending.", author: "Baho", topics: ["poverty", "future"] },
+  { text: "Every wave you ride makes the next one smaller.", author: "Baho", topics: ["addiction"] },
+  { text: "Do not let a piece of glass be the judge of a whole human being.", author: "Baho", topics: ["body"] },
+  { text: "Ongera ubeho — live again. Not perfectly. Just again.", author: "Baho", topics: ["addiction", "general"] },
+  { text: "You were never nothing. You are someone — and the world is waiting to see who you become.", author: "Baho", topics: ["words", "unworthy"] },
+  { text: "Healing is not a straight line, and it is still healing.", author: "Baho", topics: ["general"] }
 ];
 
 /* ---------------- BOOKS (recommendations) ---------------- */

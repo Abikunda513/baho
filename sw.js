@@ -1,5 +1,5 @@
 // Offline support: cache the app shell so it works without internet.
-const CACHE = "abikunda-hope-v1";
+const CACHE = "baho-v2";
 const ASSETS = [
   "./",
   "./index.html",

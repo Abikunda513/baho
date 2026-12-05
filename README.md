@@ -1,8 +1,10 @@
-# Abikunda Hope 💛
+# Baho 💛
+
+*Baho* is Kinyarwanda for **"Live!"**
 
 **A daily word of healing — created by Macrine Abikunda.**
 
-Abikunda Hope is a free, installable web app (PWA) for anyone carrying a heavy heart. Every day it gives one
+Baho is a free, installable web app (PWA) for anyone carrying a heavy heart. Every day it gives one
 **word of the day** with its meaning, a reflection, an affirmation, a small step and a private journal prompt. It
 also includes poems, speeches, quotes, book recommendations, video talks and calming tools.
 
@@ -54,7 +56,7 @@ of that file.
 
 ## Important
 
-Abikunda Hope gives encouragement and self-help ideas. It is **not** a replacement for a doctor, psychologist,
+Baho gives encouragement and self-help ideas. It is **not** a replacement for a doctor, psychologist,
 counsellor or emergency service. If you are in danger, call **112** in Rwanda.
 
 Helpline numbers come from public Rwandan sources (RBC, Rwanda National Police, RIB) as of December 2026.
@@ -62,6 +64,6 @@ Please check them from time to time.
 
 ## Credits
 
-- Original words, poems, speeches and quotes signed "Abikunda" were written for this app.
+- Original words, poems, speeches and quotes signed "Baho" were written for this app.
 - The classic poems are in the public domain. Books and talks are recommendations only.
 - Made with love for everyone who needs to hear: **Urakundwa — you are loved.**
