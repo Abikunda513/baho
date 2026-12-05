@@ -459,8 +459,13 @@
         <ol class="steps small">
           <li>Install Baho: in Chrome, tap ⋮ → <em>Add to Home screen</em> (or <em>Install app</em>).</li>
           <li>Open Baho from your home screen.</li>
-          <li>Tap <strong>Turn on notifications</strong> and choose <em>Allow</em>.</li>
+          <li>Choose your time, then tap <strong>Turn on notifications</strong> and choose <em>Allow</em>.</li>
         </ol>
+        <div class="row" style="margin-top:14px">
+          <label for="notifyTime"><strong>Notify me at</strong></label>
+          <input id="notifyTime" type="time" value="${esc(store.get("ah_notify_time", "07:00"))}" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">
+        </div>
+        <p class="small muted" style="margin:6px 0 0">The notification comes at this time or soon after, never before. Your phone decides the exact minute.</p>
         <div class="row" style="margin-top:12px"><button class="btn primary" id="notifyBtn">Turn on notifications</button><button class="btn" id="notifyTest">Send a test</button></div>
         <p id="notifyStatus" class="small muted" style="margin:10px 0 0" aria-live="polite"></p>
       </section>
@@ -489,9 +494,23 @@
     el.textContent = Notification.permission === "granted" ? "Notifications are allowed, but daily notifications are not on yet." : "";
   }
 
+  // The service worker reads the chosen time from the Cache API (it cannot read localStorage).
+  async function saveNotifyTime(time) {
+    store.set("ah_notify_time", time);
+    try { const c = await caches.open("baho-meta"); await c.put("notify-time", new Response(time)); } catch (e) { /* offline storage unavailable */ }
+  }
+
   function wireRemind() {
     const btn = document.getElementById("notifyBtn");
     const status = document.getElementById("notifyStatus");
+    const timeEl = document.getElementById("notifyTime");
+    saveNotifyTime(timeEl.value || "07:00");
+    timeEl.addEventListener("change", () => {
+      const t = timeEl.value || "07:00";
+      saveNotifyTime(t);
+      const [h, m] = t.split(":").map(Number);
+      toast(`Notification time saved: ${new Date(2000, 0, 1, h, m).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`);
+    });
     btn.addEventListener("click", async () => {
       if (!("Notification" in window)) { updateNotifyStatus(); return; }
       const reg = await swReg();
@@ -515,7 +534,7 @@
           status.textContent = "Almost there: install Baho to your home screen first (Chrome ⋮ → Add to Home screen), open it from there, and tap this button again.";
           return;
         }
-        await reg.periodicSync.register("baho-daily", { minInterval: 12 * 60 * 60 * 1000 });
+        await reg.periodicSync.register("baho-daily", { minInterval: 60 * 60 * 1000 });
         updateNotifyStatus();
         toast("Daily notifications are on 🔔");
       } catch (e) {

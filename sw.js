@@ -1,7 +1,7 @@
 // Baho service worker: offline support + morning word-of-the-day notifications.
 importScripts("./js/content.js"); // gives WORDS and wordForDate()
 
-const CACHE = "baho-v5";
+const CACHE = "baho-v6";
 const META = "baho-meta"; // remembers the last day we notified
 const ASSETS = [
   "./",
@@ -54,7 +54,10 @@ async function showWordOfTheDay({ force = false } = {}) {
   const last = await meta.match("last-notified");
   if (!force) {
     if (last && (await last.text()) === today) return; // already shown today
-    if (now.getHours() < 5) return; // too early — wait for a later check
+    // Wait until the person's chosen time (default 07:00).
+    const saved = await meta.match("notify-time");
+    const [h, m] = (saved ? await saved.text() : "07:00").split(":").map(Number);
+    if (now.getHours() * 60 + now.getMinutes() < (h || 0) * 60 + (m || 0)) return;
   }
   const w = wordForDate(now);
   await self.registration.showNotification(`Word of the day: ${w.word}`, {
