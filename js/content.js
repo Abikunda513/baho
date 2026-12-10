@@ -1160,6 +1160,42 @@ const QUOTES = [
   { text: "Healing is not a straight line, and it is still healing.", author: "Baho", topics: ["general"] }
 ];
 
+/* ---------------- BIBLE VERSES (King James Version, public domain) ---------------- */
+const VERSES = [
+  { text: "When my father and my mother forsake me, then the LORD will take me up.", ref: "Psalm 27:10", topics: ["abandoned", "family"] },
+  { text: "Can a woman forget her sucking child, that she should not have compassion on the son of her womb? yea, they may forget, yet will I not forget thee.", ref: "Isaiah 49:15", topics: ["abandoned"] },
+  { text: "God setteth the solitary in families.", ref: "Psalm 68:6", topics: ["abandoned", "family"] },
+  { text: "The LORD is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit.", ref: "Psalm 34:18", topics: ["abandoned", "general"] },
+  { text: "He healeth the broken in heart, and bindeth up their wounds.", ref: "Psalm 147:3", topics: ["general", "abandoned"] },
+  { text: "There is no fear in love; but perfect love casteth out fear.", ref: "1 John 4:18", topics: ["fear-love"] },
+  { text: "The LORD hath appeared of old unto me, saying, Yea, I have loved thee with an everlasting love: therefore with lovingkindness have I drawn thee.", ref: "Jeremiah 31:3", topics: ["unworthy", "fear-love"] },
+  { text: "But God commendeth his love toward us, in that, while we were yet sinners, Christ died for us.", ref: "Romans 5:8", topics: ["unworthy"] },
+  { text: "For I am persuaded, that neither death, nor life, nor angels, nor principalities, nor powers, nor things present, nor things to come, nor height, nor depth, nor any other creature, shall be able to separate us from the love of God, which is in Christ Jesus our Lord.", ref: "Romans 8:38–39", topics: ["unworthy", "fear-love"] },
+  { text: "I will praise thee; for I am fearfully and wonderfully made: marvellous are thy works; and that my soul knoweth right well.", ref: "Psalm 139:14", topics: ["body", "unworthy"] },
+  { text: "For the LORD seeth not as man seeth; for man looketh on the outward appearance, but the LORD looketh on the heart.", ref: "1 Samuel 16:7", topics: ["body"] },
+  { text: "Thou art all fair, my love; there is no spot in thee.", ref: "Song of Solomon 4:7", topics: ["body"] },
+  { text: "Come unto me, all ye that labour and are heavy laden, and I will give you rest.", ref: "Matthew 11:28", topics: ["firstborn", "general"] },
+  { text: "Bear ye one another's burdens, and so fulfil the law of Christ.", ref: "Galatians 6:2", topics: ["firstborn", "family"] },
+  { text: "And let us not be weary in well doing: for in due season we shall reap, if we faint not.", ref: "Galatians 6:9", topics: ["firstborn", "poverty"] },
+  { text: "For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.", ref: "Jeremiah 29:11", topics: ["future"] },
+  { text: "Take therefore no thought for the morrow: for the morrow shall take thought for the things of itself.", ref: "Matthew 6:34", topics: ["future"] },
+  { text: "Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God. And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus.", ref: "Philippians 4:6–7", topics: ["future", "general"] },
+  { text: "Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness.", ref: "Isaiah 41:10", topics: ["future", "general"] },
+  { text: "Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.", ref: "Joshua 1:9", topics: ["future", "firstborn"] },
+  { text: "It is of the LORD's mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness.", ref: "Lamentations 3:22–23", topics: ["general"] },
+  { text: "Weeping may endure for a night, but joy cometh in the morning.", ref: "Psalm 30:5", topics: ["general", "abandoned"] },
+  { text: "God is our refuge and strength, a very present help in trouble.", ref: "Psalm 46:1", topics: ["general"] },
+  { text: "He raiseth up the poor out of the dust, and lifteth the needy out of the dunghill.", ref: "Psalm 113:7", topics: ["poverty"] },
+  { text: "But my God shall supply all your need according to his riches in glory by Christ Jesus.", ref: "Philippians 4:19", topics: ["poverty"] },
+  { text: "Therefore if any man be in Christ, he is a new creature: old things are passed away; behold, all things are become new.", ref: "2 Corinthians 5:17", topics: ["poverty", "addiction"] },
+  { text: "Death and life are in the power of the tongue.", ref: "Proverbs 18:21", topics: ["words"] },
+  { text: "There is that speaketh like the piercings of a sword: but the tongue of the wise is health.", ref: "Proverbs 12:18", topics: ["words"] },
+  { text: "No weapon that is formed against thee shall prosper; and every tongue that shall rise against thee in judgment thou shalt condemn.", ref: "Isaiah 54:17", topics: ["words"] },
+  { text: "There hath no temptation taken you but such as is common to man: but God is faithful, who will not suffer you to be tempted above that ye are able; but will with the temptation also make a way to escape, that ye may be able to bear it.", ref: "1 Corinthians 10:13", topics: ["addiction"] },
+  { text: "Rejoice not against me, O mine enemy: when I fall, I shall arise; when I sit in darkness, the LORD shall be a light unto me.", ref: "Micah 7:8", topics: ["addiction"] },
+  { text: "And be ye kind one to another, tenderhearted, forgiving one another, even as God for Christ's sake hath forgiven you.", ref: "Ephesians 4:32", topics: ["family"] }
+];
+
 /* ---------------- BOOKS (recommendations) ---------------- */
 const BOOKS = [
   { title: "Left to Tell", author: "Immaculée Ilibagiza", topics: ["abandoned", "words", "general"], why: "A Rwandan survivor's story of faith, forgiveness and finding peace after unimaginable loss." },
@@ -1227,4 +1263,20 @@ function bahoDayNumber(d) {
 function wordForDate(d) {
   const n = bahoDayNumber(d);
   return WORDS[((n % WORDS.length) + WORDS.length) % WORDS.length];
+}
+
+// The morning quote or Bible verse: a verse one day, a quote the next,
+// chosen to match the word of the day when possible. Used by the app and the notification.
+function morningForDate(d) {
+  const n = bahoDayNumber(d);
+  const w = wordForDate(d);
+  const pick = (list) => {
+    const same = list.filter((x) => x.topics.includes(w.topic));
+    const pool = same.length ? same : list;
+    const i = Math.floor(n / 2);
+    return pool[((i % pool.length) + pool.length) % pool.length];
+  };
+  if (n % 2 === 0) { const v = pick(VERSES); return { kind: "verse", text: v.text, by: `${v.ref} (KJV)`, item: v }; }
+  const q = pick(QUOTES.filter((x) => !x.faith));
+  return { kind: "quote", text: q.text, by: q.author, item: q };
 }

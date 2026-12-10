@@ -1,7 +1,7 @@
 // Baho service worker: offline support + morning word-of-the-day notifications.
 importScripts("./js/content.js"); // gives WORDS and wordForDate()
 
-const CACHE = "baho-v8";
+const CACHE = "baho-v9";
 const ASSETS = [
   "./",
   "./index.html",
@@ -49,9 +49,11 @@ self.addEventListener("fetch", (e) => {
 // The hourly GitHub job sends an empty-content push at each person's chosen time.
 // We work out today's word here, on the phone, so it always matches the app.
 async function showWordOfTheDay() {
-  const w = wordForDate(new Date());
+  const now = new Date();
+  const w = wordForDate(now);
+  const m = morningForDate(now); // a Bible verse one day, a quote the next
   await self.registration.showNotification(`Word of the day: ${w.word}`, {
-    body: `${w.meaning}\n“${w.affirmation}”`,
+    body: `“${m.text}” — ${m.by}\n${w.meaning}`,
     icon: "icons/icon-192.png",
     badge: "icons/icon-192.png",
     tag: "baho-daily",

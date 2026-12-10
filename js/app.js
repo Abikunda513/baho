@@ -97,6 +97,18 @@
       </div>
     </div>`;
 
+  const verseCard = (v) => `
+    <div class="card item">
+      <p class="quote">“${esc(v.text)}”</p>
+      <div class="row spread">
+        <span class="quote-by">— ${esc(v.ref)} (KJV)</span>
+        <span class="row">
+          ${favBtn("verse", v.ref)}
+          <button class="btn icon" data-share="${esc(`“${v.text}” — ${v.ref}`)}" aria-label="Share verse">↗</button>
+        </span>
+      </div>
+    </div>`;
+
   const poemCard = (p, open = false) => `
     <article class="card item">
       <h3>${esc(p.title)}</h3>
@@ -182,6 +194,7 @@
     const d = parseIso(params.get("d")) || today;
     const isToday = isoDate(d) === isoDate(today);
     const { word: w, quote, poem, book, story, video } = dailyPicks(d);
+    const morning = morningForDate(d);
     const topic = topicById(w.topic);
     const journal = store.get("ah_journal", {});
     const entry = journal[isoDate(d)] || "";
@@ -199,6 +212,9 @@
         <p class="meaning">${esc(w.meaning)}</p>
         ${topic ? `<a class="tag" href="#/topic/${topic.id}">${topic.icon} ${esc(topic.title)}</a>` : `<span class="tag">🌿 Everyday healing</span>`}
       </section>
+
+      <div class="eyebrow" style="margin-top:22px">🌅 ${morning.kind === "verse" ? "Morning verse" : "Morning quote"}</div>
+      ${morning.kind === "verse" ? verseCard(morning.item) : quoteCard(morning.item)}
 
       <section class="card">
         <div class="eyebrow">Reflection</div>
@@ -225,8 +241,8 @@
         <textarea id="journal" data-date="${isoDate(d)}" placeholder="Write freely. No one else will see this.">${esc(entry)}</textarea>
       </section>
 
-      <div class="eyebrow" style="margin-top:22px">Quote for today</div>
-      ${quoteCard(quote)}
+      ${quote.text !== morning.text ? `<div class="eyebrow" style="margin-top:22px">Quote for today</div>
+      ${quoteCard(quote)}` : ""}
 
       <div class="eyebrow" style="margin-top:22px">Poem for today</div>
       ${poemCard(poem)}
@@ -327,7 +343,7 @@
     cards.length ? `<h2 style="margin-top:26px">${esc(title)}</h2>${cards.join("")}` : "";
 
   const LIB_TYPES = [
-    ["poems", "Poems"], ["speeches", "Speeches"], ["stories", "Stories"], ["quotes", "Quotes"],
+    ["poems", "Poems"], ["speeches", "Speeches"], ["stories", "Stories"], ["quotes", "Quotes"], ["verses", "Bible verses"],
     ["books", "Books"], ["videos", "YouTube"], ["films", "Films"], ["podcasts", "Podcasts"],
     ["orgs", "Organisations"], ["words", "All words"]
   ];
@@ -339,11 +355,11 @@
 
     const src = {
       poems: POEMS, speeches: [...SPEECHES, ...VIDEOS.filter((v) => v.kind === "speech")], stories: STORIES,
-      quotes: QUOTES, books: BOOKS, videos: VIDEOS, films: FILMS, podcasts: PODCASTS, orgs: ORGS, words: WORDS
+      quotes: QUOTES, verses: VERSES, books: BOOKS, videos: VIDEOS, films: FILMS, podcasts: PODCASTS, orgs: ORGS, words: WORDS
     }[type];
     const render = {
       poems: (p) => poemCard(p), speeches: (s) => (s.kind ? videoCard(s) : speechCard(s)), stories: storyCard,
-      quotes: quoteCard, books: bookCard, videos: videoCard, films: filmCard, podcasts: podcastCard, orgs: orgCard, words: wordCard
+      quotes: quoteCard, verses: verseCard, books: bookCard, videos: videoCard, films: filmCard, podcasts: podcastCard, orgs: orgCard, words: wordCard
     }[type];
     const items = src.filter((it) => {
       if (topic && !hasTopic(it, topic)) return false;
@@ -427,6 +443,7 @@
       if (type === "poem") { const p = POEMS.find((x) => x.title === id); return p && poemCard(p); }
       if (type === "speech") { const s = SPEECHES.find((x) => x.title === id); return s && speechCard(s); }
       if (type === "quote") { const q = QUOTES.find((x) => x.text === id); return q && quoteCard(q); }
+      if (type === "verse") { const v = VERSES.find((x) => x.ref === id); return v && verseCard(v); }
       if (type === "book") { const b = BOOKS.find((x) => x.title === id); return b && bookCard(b); }
       if (type === "story") { const s = STORIES.find((x) => x.title === id); return s && storyCard(s); }
       return "";
@@ -437,7 +454,7 @@
       <h1>Saved</h1>
       <p class="muted">Your favourite words and your journal. Stored privately on this device only.</p>
       <h2 style="margin-top:20px">Favourites</h2>
-      ${cards.length ? cards.join("") : `<div class="card empty">Tap 💛 on any word, poem, quote, speech or book to keep it here.</div>`}
+      ${cards.length ? cards.join("") : `<div class="card empty">Tap 💛 on any word, poem, quote, verse, speech or book to keep it here.</div>`}
       <h2 style="margin-top:26px">Journal</h2>
       ${entries.length ? entries.map(([date, text]) => {
         const d = parseIso(date);
@@ -525,7 +542,7 @@
     const needsHomeScreen = isIOS() && !isStandalone();
     return `
       <h1>🔔 Daily notifications</h1>
-      <p class="muted">Get the word of the day as a notification from Baho, every day at the time you choose.</p>
+      <p class="muted">Get the word of the day with a quote or Bible verse as a notification from Baho, every day at the time you choose.</p>
       ${needsHomeScreen ? `
       <section class="card soft">
         <h2>iPhone: first add Baho to your Home Screen</h2>
@@ -619,7 +636,8 @@
       if (reg && reg.active) { reg.active.postMessage({ type: "baho-test-notification" }); toast("Test sent"); }
       else {
         const w = wordForDate(new Date());
-        new Notification(`Word of the day: ${w.word}`, { body: `“${w.affirmation}”`, icon: "icons/icon-192.png" });
+        const m = morningForDate(new Date());
+        new Notification(`Word of the day: ${w.word}`, { body: `“${m.text}” — ${m.by}`, icon: "icons/icon-192.png" });
       }
     });
 
