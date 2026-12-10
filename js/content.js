@@ -1273,3 +1273,14 @@ function verseForDate(d) {
   const pool = same.length ? same : VERSES;
   return pool[((n % pool.length) + pool.length) % pool.length];
 }
+
+// The quote of the day (not one of the short verses), matched to the word of the day
+// when possible. Used by the app and by the daily notification.
+function quoteForDate(d) {
+  const n = bahoDayNumber(d);
+  const w = wordForDate(d);
+  const plain = QUOTES.filter((q) => !q.faith);
+  const same = plain.filter((q) => q.topics.includes(w.topic));
+  const pool = same.length ? same : plain;
+  return pool[((n % pool.length) + pool.length) % pool.length];
+}

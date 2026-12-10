@@ -44,11 +44,7 @@
   function dailyPicks(d) {
     const n = dayNumber(d);
     const word = wordForDate(d);
-    // Prefer a quote on the same topic as the word, rotating by day.
-    const plainQuotes = QUOTES.filter((q) => !q.faith);
-    const sameTopicQuotes = plainQuotes.filter((q) => q.topics.includes(word.topic));
-    const qPool = sameTopicQuotes.length ? sameTopicQuotes : plainQuotes;
-    const quote = qPool[mod(n, qPool.length)];
+    const quote = quoteForDate(d);
     const poemPool = POEMS.filter((p) => p.topics.includes(word.topic));
     const poem = (poemPool.length ? poemPool : POEMS)[mod(n, (poemPool.length || POEMS.length))];
     const bookPool = BOOKS.filter((b) => b.topics.includes(word.topic));
@@ -543,7 +539,7 @@
     const needsHomeScreen = isIOS() && !isStandalone();
     return `
       <h1>🔔 Daily notifications</h1>
-      <p class="muted">Get the word of the day as a notification from Baho, every day at the time you choose.</p>
+      <p class="muted">Get the quote of the day as a notification from Baho, every day at the time you choose. The word of the day, Bible verse and more are waiting in the app.</p>
       ${needsHomeScreen ? `
       <section class="card soft">
         <h2>iPhone: first add Baho to your Home Screen</h2>
@@ -636,8 +632,8 @@
       const reg = await swReg();
       if (reg && reg.active) { reg.active.postMessage({ type: "baho-test-notification" }); toast("Test sent"); }
       else {
-        const w = wordForDate(new Date());
-        new Notification(`Word of the day: ${w.word}`, { body: `“${w.affirmation}”`, icon: "icons/icon-192.png" });
+        const q = quoteForDate(new Date());
+        new Notification("Quote of the day", { body: `“${q.text}” — ${q.author}`, icon: "icons/icon-192.png" });
       }
     });
 
