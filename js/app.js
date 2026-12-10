@@ -45,8 +45,9 @@
     const n = dayNumber(d);
     const word = wordForDate(d);
     // Prefer a quote on the same topic as the word, rotating by day.
-    const sameTopicQuotes = QUOTES.filter((q) => q.topics.includes(word.topic));
-    const qPool = sameTopicQuotes.length ? sameTopicQuotes : QUOTES;
+    const plainQuotes = QUOTES.filter((q) => !q.faith);
+    const sameTopicQuotes = plainQuotes.filter((q) => q.topics.includes(word.topic));
+    const qPool = sameTopicQuotes.length ? sameTopicQuotes : plainQuotes;
     const quote = qPool[mod(n, qPool.length)];
     const poemPool = POEMS.filter((p) => p.topics.includes(word.topic));
     const poem = (poemPool.length ? poemPool : POEMS)[mod(n, (poemPool.length || POEMS.length))];
@@ -194,7 +195,7 @@
     const d = parseIso(params.get("d")) || today;
     const isToday = isoDate(d) === isoDate(today);
     const { word: w, quote, poem, book, story, video } = dailyPicks(d);
-    const morning = morningForDate(d);
+    const verse = verseForDate(d);
     const topic = topicById(w.topic);
     const journal = store.get("ah_journal", {});
     const entry = journal[isoDate(d)] || "";
@@ -213,8 +214,11 @@
         ${topic ? `<a class="tag" href="#/topic/${topic.id}">${topic.icon} ${esc(topic.title)}</a>` : `<span class="tag">🌿 Everyday healing</span>`}
       </section>
 
-      <div class="eyebrow" style="margin-top:22px">🌅 ${morning.kind === "verse" ? "Morning verse" : "Morning quote"}</div>
-      ${morning.kind === "verse" ? verseCard(morning.item) : quoteCard(morning.item)}
+      <div class="eyebrow" style="margin-top:22px">💬 Quote of the day</div>
+      ${quoteCard(quote)}
+
+      <div class="eyebrow" style="margin-top:22px">📖 Bible verse of the day</div>
+      ${verseCard(verse)}
 
       <section class="card">
         <div class="eyebrow">Reflection</div>
@@ -240,9 +244,6 @@
         <p class="muted small" style="margin:4px 0 8px">Private — saved only on this device.</p>
         <textarea id="journal" data-date="${isoDate(d)}" placeholder="Write freely. No one else will see this.">${esc(entry)}</textarea>
       </section>
-
-      ${quote.text !== morning.text ? `<div class="eyebrow" style="margin-top:22px">Quote for today</div>
-      ${quoteCard(quote)}` : ""}
 
       <div class="eyebrow" style="margin-top:22px">Poem for today</div>
       ${poemCard(poem)}
@@ -542,7 +543,7 @@
     const needsHomeScreen = isIOS() && !isStandalone();
     return `
       <h1>🔔 Daily notifications</h1>
-      <p class="muted">Get the word of the day with a quote or Bible verse as a notification from Baho, every day at the time you choose.</p>
+      <p class="muted">Get the word of the day as a notification from Baho, every day at the time you choose.</p>
       ${needsHomeScreen ? `
       <section class="card soft">
         <h2>iPhone: first add Baho to your Home Screen</h2>
@@ -636,8 +637,7 @@
       if (reg && reg.active) { reg.active.postMessage({ type: "baho-test-notification" }); toast("Test sent"); }
       else {
         const w = wordForDate(new Date());
-        const m = morningForDate(new Date());
-        new Notification(`Word of the day: ${w.word}`, { body: `“${m.text}” — ${m.by}`, icon: "icons/icon-192.png" });
+        new Notification(`Word of the day: ${w.word}`, { body: `“${w.affirmation}”`, icon: "icons/icon-192.png" });
       }
     });
 

@@ -1265,18 +1265,11 @@ function wordForDate(d) {
   return WORDS[((n % WORDS.length) + WORDS.length) % WORDS.length];
 }
 
-// The morning quote or Bible verse: a verse one day, a quote the next,
-// chosen to match the word of the day when possible. Used by the app and the notification.
-function morningForDate(d) {
+// The Bible verse of the day, matched to the word of the day when possible.
+function verseForDate(d) {
   const n = bahoDayNumber(d);
   const w = wordForDate(d);
-  const pick = (list) => {
-    const same = list.filter((x) => x.topics.includes(w.topic));
-    const pool = same.length ? same : list;
-    const i = Math.floor(n / 2);
-    return pool[((i % pool.length) + pool.length) % pool.length];
-  };
-  if (n % 2 === 0) { const v = pick(VERSES); return { kind: "verse", text: v.text, by: `${v.ref} (KJV)`, item: v }; }
-  const q = pick(QUOTES.filter((x) => !x.faith));
-  return { kind: "quote", text: q.text, by: q.author, item: q };
+  const same = VERSES.filter((v) => v.topics.includes(w.topic));
+  const pool = same.length ? same : VERSES;
+  return pool[((n % pool.length) + pool.length) % pool.length];
 }
