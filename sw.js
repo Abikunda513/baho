@@ -1,7 +1,7 @@
 // Baho service worker: offline support + daily quote-of-the-day notifications.
 importScripts("./js/content.js"); // gives quoteForDate() and the content it uses
 
-const CACHE = "baho-v11";
+const CACHE = "baho-v12";
 const ASSETS = [
   "./",
   "./index.html",
@@ -28,21 +28,33 @@ self.addEventListener("activate", (e) => {
   );
 });
 
-// Network first for our own files (so updates arrive), cache as fallback offline.
+// Baho must always open, even on a slow or broken connection.
+// Our own files: use the internet if it answers within 3 seconds (so updates arrive),
+// otherwise the copy saved on the phone. Other sites (YouTube etc.) go straight to the internet.
+const WAIT_MS = 3000;
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
-  e.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res.ok && (new URL(req.url).origin === location.origin || req.url.includes("fonts.g"))) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(req).then((r) => r || caches.match("./index.html")))
-  );
+  const url = new URL(req.url);
+  if (url.origin !== location.origin && !url.hostname.startsWith("fonts.g")) return;
+  const isPage = req.mode === "navigate";
+  const key = isPage ? "./index.html" : req;
+
+  const network = fetch(req).then((res) => {
+    if (res.ok) {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put(key, copy));
+    }
+    return res;
+  });
+  e.waitUntil(network.catch(() => {}));
+
+  e.respondWith((async () => {
+    const saved = await caches.match(key, { ignoreSearch: isPage });
+    if (!saved) return network.catch(() => caches.match("./index.html")).then((r) => r || Response.error());
+    const slow = new Promise((resolve) => setTimeout(() => resolve(saved), WAIT_MS));
+    return Promise.race([network.then((r) => (r.ok ? r : saved)).catch(() => saved), slow]);
+  })());
 });
 
 /* ---------- daily notification ---------- */

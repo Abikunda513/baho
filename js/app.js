@@ -524,13 +524,18 @@
     store.set("ah_push_on", false);
   }
 
-  // Re-send the sign-up every few days, so the daily job never loses anyone.
+  // Each day the app is opened, confirm the sign-up with the daily job, so nobody is lost.
+  // If the phone dropped the subscription, make a new one (this may need a tap on some phones).
   async function refreshPushSignup() {
     try {
       if (!store.get("ah_push_on", false) || !pushSupported() || Notification.permission !== "granted") return;
-      if (Date.now() - store.get("ah_push_sent", 0) < 3 * 864e5) return;
-      const sub = await currentSub();
-      if (sub) await sendSignup({ action: "subscribe", sub: sub.toJSON(), hour: utcHour(store.get("ah_push_hour", 7)) });
+      const reg = await swReg();
+      if (!reg || !reg.pushManager) return;
+      let sub = await reg.pushManager.getSubscription();
+      const isNew = !sub;
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(PUSH.vapidPublicKey) });
+      if (!isNew && Date.now() - store.get("ah_push_sent", 0) < 864e5) return;
+      await sendSignup({ action: "subscribe", sub: sub.toJSON(), hour: utcHour(store.get("ah_push_hour", 7)) });
     } catch (e) { /* try again next time */ }
   }
 
@@ -551,7 +556,7 @@
         <p class="small muted" style="margin:8px 0 0">Apple only allows notifications for apps on the Home Screen (iOS 16.4 or newer).</p>
       </section>` : ""}
       <section class="card">
-        <h2>Turn on notifications</h2>
+        <h2>Your daily notification</h2>
         <div class="row">
           <label for="pushHour"><strong>Notify me at</strong></label>
           <select id="pushHour" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">
@@ -563,7 +568,10 @@
           <button class="btn" id="pushTest">Send a test</button>
         </div>
         <p id="pushStatus" class="small" style="margin:10px 0 0" aria-live="polite"></p>
-        <p class="small muted" style="margin:10px 0 0">When your phone asks, tap <em>Allow</em>. The word arrives every day around your chosen time (it can be a few minutes late), and the first one can take up to an hour to be set up.</p>
+        <p class="small muted" style="margin:10px 0 0">When your phone asks, tap <em>Allow</em>. The quote arrives every day around your chosen time (it can be a few minutes late), and the first one can take up to an hour to be set up.</p>
+        <p class="small" id="pushOffWrap" style="margin:14px 0 0" hidden>
+          <button class="btn" id="pushOff" style="font-size:.85rem;padding:6px 12px">Stop daily notifications</button>
+        </p>
       </section>
       ${credit()}`;
   }
@@ -585,9 +593,16 @@
         : "Notifications are blocked for Baho. Allow them in your browser's site settings, then try again.";
       return;
     }
-    const on = !!(await currentSub()) && store.get("ah_push_on", false);
-    btn.textContent = on ? "Turn off notifications" : "Turn on notifications";
-    el.textContent = on ? `✅ Notifications are on — every day at ${hourLabel(store.get("ah_push_hour", 7))}.` : "";
+    const wanted = store.get("ah_push_on", false);
+    const on = wanted && !!(await currentSub());
+    // When on, there is no big "off" button to tap by mistake — only the small "Stop" button below.
+    btn.style.display = on ? "none" : "";
+    btn.textContent = "Turn on notifications";
+    const offWrap = document.getElementById("pushOffWrap");
+    if (offWrap) offWrap.hidden = !on;
+    el.textContent = on
+      ? `✅ Notifications are on — every day at ${hourLabel(store.get("ah_push_hour", 7))}.`
+      : wanted ? "Notifications stopped on this phone. Tap Turn on notifications to start them again." : "";
   }
 
   function wireRemind() {
@@ -608,14 +623,9 @@
     btn.addEventListener("click", async () => {
       btn.disabled = true;
       try {
-        if (store.get("ah_push_on", false) && (await currentSub())) {
-          await turnOffPush();
-          toast("Notifications are off");
-        } else {
-          status.textContent = "Setting up…";
-          await turnOnPush(Number(hourEl.value));
-          toast("Notifications are on 🔔");
-        }
+        status.textContent = "Setting up…";
+        await turnOnPush(Number(hourEl.value));
+        toast("Notifications are on 🔔");
       } catch (e) {
         if (e && e.message === "denied") { btn.disabled = false; updatePushStatus(); return; }
         status.textContent = "Something went wrong. Check your internet connection and try again.";
@@ -623,6 +633,13 @@
         return;
       }
       btn.disabled = false;
+      updatePushStatus();
+    });
+
+    document.getElementById("pushOff").addEventListener("click", async () => {
+      if (!confirm("Stop the daily notifications from Baho? You can turn them on again any time.")) return;
+      await turnOffPush();
+      toast("Notifications are off");
       updatePushStatus();
     });
 
@@ -864,6 +881,8 @@
   window.addEventListener("hashchange", route);
   route();
   refreshPushSignup();
+  // Phones often resume Baho instead of reopening it, so check again when it comes back.
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshPushSignup(); });
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
